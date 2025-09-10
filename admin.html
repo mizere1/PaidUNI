@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Student Approval</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f0f7ff;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+        h1, h2 {
+            color: #0066cc;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 1rem;
+        }
+        #unauthorized-message {
+            color: #dc3545;
+            font-weight: bold;
+            text-align: center;
+            padding: 1rem;
+            background: #f8d7da;
+            border-radius: 8px;
+        }
+        #admin-dashboard-content {
+            display: none; /* Hidden by default, shown by JS if admin */
+        }
+        #unapproved-students-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            transition: background-color 0.3s ease;
+        }
+        .student-item:last-child {
+            border-bottom: none;
+        }
+        .student-item:hover {
+            background-color: #f8f9fa;
+        }
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .admin-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .approve-btn, .reject-btn {
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+        .approve-btn {
+            background-color: #28a745;
+        }
+        .approve-btn:hover {
+            background-color: #218838;
+        }
+        .reject-btn {
+            background-color: #dc3545;
+        }
+        .reject-btn:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <h1>Admin Dashboard</h1>
+        
+        <div id="auth-status-message">
+            <p>Verifying access...</p>
+        </div>
+
+        <div id="admin-dashboard-content" style="display: none;">
+            <h2>Unapproved Students</h2>
+            <ul id="unapproved-students-list">
+                <!-- Student list will be populated by admin.js -->
+            </ul>
+
+            <div id="search-section" style="margin-top: 2rem; border-top: 2px solid #e2e8f0; padding-top: 1.5rem;">
+                <h2>Search for Rejected Applicant</h2>
+                <form id="search-form" style="display: flex; gap: 10px; margin-bottom: 1rem;">
+                    <input type="email" id="search-email" placeholder="Enter student's email" required style="flex-grow: 1; padding: 0.5rem;">
+                    <button type="submit" class="approve-btn">Search</button>
+                </form>
+                <div id="search-results-container">
+                    <!-- Search results will be populated here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Note: Ensure firebase-config.js is correctly set up in your project -->
+    <script type="module" src="./firebase-config.js"></script>
+    <script type="module" src="./admin.js"></script>
+</body>
+</html>

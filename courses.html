@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal African College - Courses Catalog</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a4b8c;
+            --secondary: #e2b13c;
+            --accent: #287233;
+            --light: #f5f5f5;
+            --dark: #333;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), #0d2d5e);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+        
+        .logo-container {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .logo-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            border: 3px solid var(--secondary);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo-preview img {
+            max-width: 100%;
+            max-height: 100%;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+            font-weight: 300;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .intro {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2.5rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            background: linear-gradient(to bottom, #ffffff, #f2f7ff);
+        }
+        
+        .intro p {
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 1.8rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .feature-icon {
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 1.2rem;
+        }
+        
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+            justify-content: center;
+        }
+        
+        .filter-btn {
+            padding: 1rem 2.2rem;
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(26, 75, 140, 0.3);
+        }
+        
+        .courses-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2.2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .course-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .course-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .course-header {
+            background: var(--primary);
+            color: white;
+            padding: 1.2rem;
+            text-align: center;
+            position: relative;
+        }
+        
+        .course-type {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        .diploma {
+            background: var(--secondary);
+            color: var(--dark);
+        }
+        
+        .degree {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .certificate {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .masters {
+            background: #9c27b0;
+            color: white;
+        }
+        
+        .course-body {
+            padding: 1.8rem;
+        }
+        
+        .course-title {
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            color: var(--primary);
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        .course-details {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 1.2rem;
+            line-height: 1.6;
+        }
+        
+        .course-footer {
+            padding: 1.2rem 1.8rem;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 0.7rem 1.4rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+        
+        .btn:hover {
+            background: #0d2d5e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(13, 45, 94, 0.3);
+        }
+        
+        .more-courses {
+            text-align: center;
+            margin: 3rem 0;
+            padding: 2.5rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+        
+        .more-courses h3 {
+            color: var(--primary);
+            margin-bottom: 1.2rem;
+            font-size: 1.8rem;
+        }
+        
+        .more-courses p {
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            line-height: 1.7;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .chat-promo {
+            text-align: center;
+            margin: 4rem 0;
+            padding: 3rem 2rem;
+            background: linear-gradient(135deg, var(--primary), #0d2d5e);
+            color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chat-promo::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 60%);
+            transform: rotate(30deg);
+        }
+        
+        .chat-promo h3 {
+            font-size: 1.9rem;
+            margin-bottom: 1.2rem;
+            position: relative;
+        }
+        
+        .chat-promo p {
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+            line-height: 1.7;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+        }
+        
+        .chat-btn {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 1rem 2.5rem;
+            background: var(--secondary);
+            color: var(--dark);
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: var(--transition);
+            position: relative;
+            font-size: 1.1rem;
+        }
+        
+        .chat-btn:hover {
+            background: white;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+        
+        footer h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+        
+        .social-links {
+            margin: 1.5rem 0;
+        }
+        
+        .social-links a {
+            color: white;
+            margin: 0 0.8rem;
+            font-size: 1.8rem;
+            transition: var(--transition);
+            display: inline-block;
+        }
+        
+        .social-links a:hover {
+            color: var(--secondary);
+            transform: translateY(-5px);
+        }
+        
+        .footer-contact {
+            margin: 1.5rem 0;
+            line-height: 1.8;
+        }
+        
+        @media (max-width: 768px) {
+            .courses-container {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .filters {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .filter-btn {
+                width: 220px;
+            }
+            
+            .intro, .more-courses, .chat-promo {
+                padding: 1.8rem;
+            }
+            
+            .chat-promo {
+                margin: 3rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo-preview">
+                <img src="logo.png" alt="Royal African College Logo" onerror="this.style.display='none'; document.getElementById('logo-text').style.display='block';">
+                <span id="logo-text" style="display:none; font-weight: bold; font-size: 1.5rem;">RAC</span>
+            </div>
+        </div>
+        <h1>Royal African College</h1>
+        <p class="subtitle">Excellence in African Higher Education</p>
+    </header>
+    
+    <div class="container">
+        <div class="intro">
+            <h2>Our Academic Programs</h2>
+            <p>The Royal African College offers a diverse range of programs designed to empower students across Africa with flexible, accessible, and high-quality education. Discover over 200 certificate, diploma, degree, and master's programs tailored for African development.</p>
+        </div>
+        
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h3>Quality Education</h3>
+                <p>Globally recognized programs with African context</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-laptop-house"></i>
+                </div>
+                <h3>Flexible Learning</h3>
+                <p>Study online or through blended learning options</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-hand-holding-usd"></i>
+                </div>
+                <h3>Affordable Fees</h3>
+                <p>Quality education at accessible prices for African students</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <h3>Career Focused</h3>
+                <p>Programs designed for today's job market demands</p>
+            </div>
+        </div>
+        
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">All Courses</button>
+            <button class="filter-btn" data-filter="certificate">Certificates</button>
+            <button class="filter-btn" data-filter="diploma">Diplomas</button>
+            <button class="filter-btn" data-filter="degree">Degrees</button>
+            <button class="filter-btn" data-filter="masters">Masters</button>
+        </div>
+        
+        <div class="courses-container" id="courses-container">
+            <!-- Courses will be loaded dynamically -->
+        </div>
+        
+        <div class="more-courses">
+            <h3>Looking for a specific program?</h3>
+            <p>We offer over 200 certificate, diploma, degree, and masters programs in fields including Business, Technology, Healthcare, Education, Agriculture, Renewable Energy, and more!</p>
+            <p>If you don't see the course you're interested in, let us know what you'd like to study!</p>
+        </div>
+        
+        <div class="chat-promo">
+            <h3>Need guidance choosing the right program?</h3>
+            <p>Chat with our enrollment advisors who can help you select the best course for your aspirations and walk you through the registration process.</p>
+            <a href="https://www.royalafricancollege.mw/chipi.html" class="chat-btn">
+                <i class="fas fa-comments"></i> Chat With Us Now
+            </a>
+        </div>
+    </div>
+    
+    <footer>
+        <h3>Royal African College</h3>
+        <p>Transforming African Education Through Innovation and Accessibility</p>
+        <div class="social-links">
+            <a href="#"><i class="fab fa-facebook"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+        <div class="footer-contact">
+            <p>Contact: info@royalafricancollege.mw | +265 996 982 449</p>
+            <p>© 2023 Royal African College. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Course data - 200 courses with African focus
+        const courses = [
+            // Certificate Courses (50)
+            { id: 1, title: "Digital Marketing", type: "certificate", duration: "6 months", code: "CDM101", desc: "Master online marketing strategies for the digital age with a focus on African markets." },
+            { id: 2, title: "Cybersecurity Fundamentals", type: "certificate", duration: "8 months", code: "CCS102", desc: "Learn to protect digital assets and infrastructure from cyber threats." },
+            { id: 3, title: "Data Analytics", type: "certificate", duration: "6 months", code: "CDA103", desc: "Extract insights from data to drive business and social decisions in African contexts." },
+            { id: 4, title: "Project Management", type: "certificate", duration: "9 months", code: "CPM104", desc: "Learn essential project management techniques for successful implementation." },
+            { id: 5, title: "Renewable Energy Technology", type: "certificate", duration: "7 months", code: "CRT105", desc: "Gain skills in solar, wind and other renewable energy systems for African contexts." },
+            { id: 6, title: "Agribusiness Management", type: "certificate", duration: "6 months", code: "CAB106", desc: "Learn business management techniques applied to agricultural enterprises." },
+            { id: 7, title: "Community Health", type: "certificate", duration: "8 months", code: "CCH107", desc: "Training for community health workers to address local health challenges." },
+            { id: 8, title: "Mobile App Development", type: "certificate", duration: "7 months", code: "CMAD108", desc: "Learn to create mobile applications for Android and iOS platforms." },
+            { id: 9, title: "Tourism and Hospitality", type: "certificate", duration: "6 months", code: "CTH109", desc: "Essential skills for Africa's growing tourism and hospitality industry." },
+            { id: 10, title: "Graphic Design", type: "certificate", duration: "8 months", code: "CGD110", desc: "Learn visual communication design for print and digital media." },
+            { id: 11, title: "Supply Chain Management", type: "certificate", duration: "7 months", code: "CSC111", desc: "Manage the flow of goods and services in African business contexts." },
+            { id: 12, title: "Web Development", type: "certificate", duration: "9 months", code: "CWD112", desc: "Build responsive websites and web applications using modern technologies." },
+            { id: 13, title: "Entrepreneurship", type: "certificate", duration: "6 months", code: "CENT113", desc: "Develop the mindset and skills to launch and grow successful businesses." },
+            { id: 14, title: "Financial Literacy", type: "certificate", duration: "5 months", code: "CFL114", desc: "Essential money management skills for personal and business finance." },
+            { id: 15, title: "Human Resources Management", type: "certificate", duration: "8 months", code: "CHR115", desc: "Learn to manage people and organizational development effectively." },
+            { id: 16, title: "Content Creation", type: "certificate", duration: "6 months", code: "CCC116", desc: "Create engaging content for digital platforms and social media." },
+            { id: 17, title: "E-Commerce", type: "certificate", duration: "7 months", code: "CEC117", desc: "Learn to set up and manage online stores and digital marketplaces." },
+            { id: 18, title: "Environmental Conservation", type: "certificate", duration: "8 months", code: "CEC118", desc: "Techniques for preserving natural resources and promoting sustainability." },
+            { id: 19, title: "Customer Service Excellence", type: "certificate", duration: "5 months", code: "CCS119", desc: "Develop skills for delivering outstanding customer experiences." },
+            { id: 20, title: "Public Relations", type: "certificate", duration: "7 months", code: "CPR120", desc: "Learn to manage organizational reputation and stakeholder relationships." },
+            { id: 21, title: "Event Management", type: "certificate", duration: "6 months", code: "CEM121", desc: "Plan and execute successful events from conception to completion." },
+            { id: 22, title: "Photography", type: "certificate", duration: "8 months", code: "CP122", desc: "Master the art of photography for commercial and artistic purposes." },
+            { id: 23, title: "Social Media Management", type: "certificate", duration: "6 months", code: "CSM123", desc: "Learn to manage and grow social media presence for businesses." },
+            { id: 24, title: "Video Production", type: "certificate", duration: "9 months", code: "CVP124", desc: "Create professional video content for various platforms and purposes." },
+            { id: 25, title: "UI/UX Design", type: "certificate", duration: "8 months", code: "CUX125", desc: "Design user-friendly interfaces and experiences for digital products." },
+            { id: 26, title: "Blockchain Fundamentals", type: "certificate", duration: "7 months", code: "CBF126", desc: "Understand blockchain technology and its applications in various industries." },
+            { id: 27, title: "Artificial Intelligence Basics", type: "certificate", duration: "8 months", code: "CAI127", desc: "Introduction to AI concepts and machine learning fundamentals." },
+            { id: 28, title: "Cloud Computing", type: "certificate", duration: "7 months", code: "CCC128", desc: "Learn to deploy and manage applications on cloud platforms." },
+            { id: 29, title: "Digital Journalism", type: "certificate", duration: "9 months", code: "CDJ129", desc: "Produce news and content for digital media platforms." },
+            { id: 30, title: "Language Translation", type: "certificate", duration: "10 months", code: "CLT130", desc: "Develop professional translation skills for major African languages." },
+            { id: 31, title: "Fashion Design", type: "certificate", duration: "12 months", code: "CFD131", desc: "Learn design principles and techniques for the fashion industry." },
+            { id: 32, title: "Interior Design", type: "certificate", duration: "10 months", code: "CID132", desc: "Create functional and aesthetically pleasing interior spaces." },
+            { id: 33, title: "Culinary Arts", type: "certificate", duration: "11 months", code: "CCA133", desc: "Master cooking techniques and kitchen management skills." },
+            { id: 34, title: "Beauty Therapy", type: "certificate", duration: "9 months", code: "CBT134", desc: "Learn professional beauty treatments and salon management." },
+            { id: 35, title: "Fitness Instruction", type: "certificate", duration: "8 months", code: "CFI135", desc: "Become a certified fitness trainer and health coach." },
+            { id: 36, title: "Music Production", type: "certificate", duration: "10 months", code: "CMP136", desc: "Learn recording, mixing, and music production techniques." },
+            { id: 37, title: "Film Making", type: "certificate", duration: "12 months", code: "CFM137", desc: "Master the art of storytelling through film and video." },
+            { id: 38, title: "Acting for Screen", type: "certificate", duration: "9 months", code: "CAS138", desc: "Develop acting skills specifically for film and television." },
+            { id: 39, title: "Animation", type: "certificate", duration: "12 months", code: "CAN139", desc: "Create 2D and 3D animations for various media applications." },
+            { id: 40, title: "Game Design", type: "certificate", duration: "11 months", code: "CGD140", desc: "Learn to design and develop interactive games." },
+            { id: 41, title: "Cybersecurity", type: "certificate", duration: "10 months", code: "CCS141", desc: "Advanced training in protecting systems from cyber threats." },
+            { id: 42, title: "Network Administration", type: "certificate", duration: "9 months", code: "CNA142", desc: "Manage and maintain computer networks for organizations." },
+            { id: 43, title: "Database Management", type: "certificate", duration: "8 months", code: "CDM143", desc: "Learn to design and manage databases for various applications." },
+            { id: 44, title: "Software Testing", type: "certificate", duration: "7 months", code: "CST144", desc: "Ensure software quality through systematic testing processes." },
+            { id: 45, title: "IT Support", type: "certificate", duration: "8 months", code: "CITS145", desc: "Provide technical assistance and support to computer users." },
+            { id: 46, title: "Digital Marketing", type: "certificate", duration: "9 months", code: "CDM146", desc: "Advanced strategies for online marketing and brand promotion." },
+            { id: 47, title: "Social Media Marketing", type: "certificate", duration: "7 months", code: "CSMM147", desc: "Leverage social platforms for business growth and engagement." },
+            { id: 48, title: "Search Engine Optimization", type: "certificate", duration: "6 months", code: "CSEO148", desc: "Improve website visibility and ranking on search engines." },
+            { id: 49, title: "Email Marketing", type: "certificate", duration: "5 months", code: "CEM149", desc: "Create effective email campaigns for customer acquisition and retention." },
+            { id: 50, title: "Content Marketing", type: "certificate", duration: "7 months", code: "CCM150", desc: "Develop valuable content to attract and engage target audiences." },
+
+            // Diploma Courses (50)
+            { id: 51, title: "Business Administration", type: "diploma", duration: "2 years", code: "DBA151", desc: "Develop leadership skills and business acumen for management positions." },
+            { id: 52, title: "Computer Science", type: "diploma", duration: "2 years", code: "DCS152", desc: "Master programming, algorithms, and software development." },
+            { id: 53, title: "Information Technology", type: "diploma", duration: "18 months", code: "DIT153", desc: "Gain practical IT skills needed for the growing digital economy." },
+            { id: 54, title: "Accounting", type: "diploma", duration: "2 years", code: "DACC154", desc: "Learn financial recording, reporting, and analysis techniques." },
+            { id: 55, title: "Marketing", type: "diploma", duration: "18 months", code: "DMKT155", desc: "Develop strategies to promote products and services effectively." },
+            { id: 56, title: "Finance", type: "diploma", duration: "2 years", code: "DFIN156", desc: "Study financial management, investments, and risk assessment." },
+            { id: 57, title: "Human Resource Management", type: "diploma", duration: "18 months", code: "DHRM157", desc: "Learn to manage recruitment, training, and employee relations." },
+            { id: 58, title: "Public Relations", type: "diploma", duration: "2 years", code: "DPR158", desc: "Develop strategies to maintain positive public image for organizations." },
+            { id: 59, title: "Journalism", type: "diploma", duration: "2 years", code: "DJRN159", desc: "Learn news gathering, reporting, and media ethics." },
+            { id: 60, title: "Hospitality Management", type: "diploma", duration: "18 months", code: "DHM160", desc: "Manage operations in hotels, restaurants, and tourism facilities." },
+            { id: 61, title: "Tourism Management", type: "diploma", duration: "2 years", code: "DTM161", desc: "Develop skills to manage tourism operations and promote destinations." },
+            { id: 62, title: "Event Management", type: "diploma", duration: "18 months", code: "DEM162", desc: "Plan and execute events of various scales and purposes." },
+            { id: 63, title: "Fashion Design", type: "diploma", duration: "2 years", code: "DFD163", desc: "Create clothing and accessories with artistic and commercial appeal." },
+            { id: 64, title: "Graphic Design", type: "diploma", duration: "2 years", code: "DGD164", desc: "Develop visual concepts for communication and marketing purposes." },
+            { id: 65, title: "Interior Design", type: "diploma", duration: "2 years", code: "DID165", desc: "Design functional and aesthetically pleasing interior spaces." },
+            { id: 66, title: "Architectural Technology", type: "diploma", duration: "2 years", code: "DAT166", desc: "Learn technical skills to support architectural projects." },
+            { id: 67, title: "Civil Engineering", type: "diploma", duration: "2 years", code: "DCE167", desc: "Gain skills in designing and constructing infrastructure projects." },
+            { id: 68, title: "Electrical Engineering", type: "diploma", duration: "2 years", code: "DEE168", desc: "Study electrical systems design, installation, and maintenance." },
+            { id: 69, title: "Mechanical Engineering", type: "diploma", duration: "2 years", code: "DME169", desc: "Learn to design and maintain mechanical systems and machinery." },
+            { id: 70, title: "Chemical Engineering", type: "diploma", duration: "2 years", code: "DCHE170", desc: "Study processes for converting raw materials into useful products." },
+            { id: 71, title: "Environmental Science", type: "diploma", duration: "2 years", code: "DES171", desc: "Address environmental challenges through scientific approaches." },
+            { id: 72, title: "Agriculture", type: "diploma", duration: "18 months", code: "DAGR172", desc: "Learn modern farming techniques and agricultural business management." },
+            { id: 73, title: "Horticulture", type: "diploma", duration: "18 months", code: "DHOR173", desc: "Cultivate plants for food, medicine, and aesthetic purposes." },
+            { id: 74, title: "Nutrition and Dietetics", type: "diploma", duration: "2 years", code: "DND174", desc: "Study the relationship between food, health, and disease prevention." },
+            { id: 75, title: "Public Health", type: "diploma", duration: "2 years", code: "DPH175", desc: "Learn to improve community health through education and policy." },
+            { id: 76, title: "Nursing", type: "diploma", duration: "3 years", code: "DNUR176", desc: "Train to provide medical care and support to patients." },
+            { id: 77, title: "Pharmacy", type: "diploma", duration: "2 years", code: "DPHA177", desc: "Learn to prepare and dispense medications safely." },
+            { id: 78, title: "Medical Laboratory Technology", type: "diploma", duration: "2 years", code: "DMLT178", desc: "Perform tests to help diagnose and treat diseases." },
+            { id: 79, title: "Radiography", type: "diploma", duration: "2 years", code: "DRAD179", desc: "Operate imaging equipment to assist in medical diagnosis." },
+            { id: 80, title: "Physiotherapy", type: "diploma", duration: "2 years", code: "DPT180", desc: "Help patients recover movement and function after injury or illness." },
+            { id: 81, title: "Occupational Therapy", type: "diploma", duration: "2 years", code: "DOT181", desc: "Assist people in developing skills for daily living and working." },
+            { id: 82, title: "Social Work", type: "diploma", duration: "2 years", code: "DSW182", desc: "Support individuals and communities in overcoming challenges." },
+            { id: 83, title: "Education", type: "diploma", duration: "2 years", code: "DEDU183", desc: "Prepare for a career in teaching and educational leadership." },
+            { id: 84, title: "Early Childhood Education", type: "diploma", duration: "18 months", code: "DECE184", desc: "Specialize in teaching and caring for young children." },
+            { id: 85, title: "Special Needs Education", type: "diploma", duration: "2 years", code: "DSNE185", desc: "Learn to support students with diverse learning needs." },
+            { id: 86, title: "Music", type: "diploma", duration: "2 years", code: "DMUS186", desc: "Develop musical talent and understanding of music theory." },
+            { id: 87, title: "Drama", type: "diploma", duration: "2 years", code: "DDR187", desc: "Study acting, directing, and theatrical production." },
+            { id: 88, title: "Film Production", type: "diploma", duration: "2 years", code: "DFP188", desc: "Learn all aspects of creating films from script to screen." },
+            { id: 89, title: "Photography", type: "diploma", duration: "18 months", code: "DPH189", desc: "Master technical and artistic aspects of professional photography." },
+            { id: 90, title: "Animation", type: "diploma", duration: "2 years", code: "DAN190", desc: "Create moving graphics for entertainment and commercial purposes." },
+            { id: 91, title: "Game Development", type: "diploma", duration: "2 years", code: "DGD191", desc: "Design and program interactive games for various platforms." },
+            { id: 92, title: "Web Development", type: "diploma", duration: "18 months", code: "DWD192", desc: "Build dynamic websites and web applications." },
+            { id: 93, title: "Software Engineering", type: "diploma", duration: "2 years", code: "DSE193", desc: "Learn systematic approaches to software development." },
+            { id: 94, title: "Data Science", type: "diploma", duration: "2 years", code: "DDS194", desc: "Extract insights from large datasets using statistical techniques." },
+            { id: 95, title: "Cybersecurity", type: "diploma", duration: "2 years", code: "DCS195", desc: "Protect computer systems and networks from digital attacks." },
+            { id: 96, title: "Network Engineering", type: "diploma", duration: "2 years", code: "DNE196", desc: "Design, implement, and manage computer networks." },
+            { id: 97, title: "Database Administration", type: "diploma", duration: "18 months", code: "DDA197", desc: "Manage and maintain database systems for organizations." },
+            { id: 98, title: "Cloud Computing", type: "diploma", duration: "2 years", code: "DCC198", desc: "Learn to deploy and manage applications in cloud environments." },
+            { id: 99, title: "Artificial Intelligence", type: "diploma", duration: "2 years", code: "DAI199", desc: "Develop intelligent systems that can learn and make decisions." },
+            { id: 100, title: "Internet of Things", type: "diploma", duration: "18 months", code: "DIOT200", desc: "Connect physical devices to the internet for data exchange." },
+
+            // Degree Courses (50)
+            { id: 101, title: "Business Administration", type: "degree", duration: "4 years", code: "BBA201", desc: "Comprehensive business education with specializations in various fields." },
+            { id: 102, title: "Computer Science", type: "degree", duration: "4 years", code: "BCS202", desc: "Advanced programming, AI, and software engineering for digital transformation." },
+            { id: 103, title: "Information Technology", type: "degree", duration: "4 years", code: "BIT203", desc: "Study the use of computers to create, process, store, and exchange information." },
+            { id: 104, title: "Accounting", type: "degree", duration: "4 years", code: "BACC204", desc: "Prepare financial records and provide advice on financial matters." },
+            { id: 105, title: "Finance", type: "degree", duration: "4 years", code: "BFIN205", desc: "Study financial systems, instruments, and decision-making processes." },
+            { id: 106, title: "Economics", type: "degree", duration: "4 years", code: "BEC206", desc: "Analyze production, distribution, and consumption of goods and services." },
+            { id: 107, title: "Marketing", type: "degree", duration: "4 years", code: "BMKT207", desc: "Learn to identify customer needs and develop products to meet them." },
+            { id: 108, title: "Human Resource Management", type: "degree", duration: "4 years", code: "BHRM208", desc: "Manage an organization's workforce through various strategies." },
+            { id: 109, title: "International Business", type: "degree", duration: "4 years", code: "BIB209", desc: "Navigate the complexities of global trade and cross-cultural management." },
+            { id: 110, title: "Supply Chain Management", type: "degree", duration: "4 years", code: "BSCM210", desc: "Coordinate the flow of goods from suppliers to customers." },
+            { id: 111, title: "Public Administration", type: "degree", duration: "4 years", code: "BPA211", desc: "Learn to implement government policy and manage public programs." },
+            { id: 112, title: "Political Science", type: "degree", duration: "4 years", code: "BPS212", desc: "Study political systems, theories, and international relations." },
+            { id: 113, title: "Journalism", type: "degree", duration: "4 years", code: "BJRN213", desc: "Research and report on news stories for various media outlets." },
+            { id: 114, title: "Mass Communication", type: "degree", duration: "4 years", code: "BMC214", desc: "Study how people exchange information through mass media." },
+            { id: 115, title: "Public Relations", type: "degree", duration: "4 years", code: "BPR215", desc: "Manage the spread of information between an organization and the public." },
+            { id: 116, title: "Hospitality Management", type: "degree", duration: "4 years", code: "BHM216", desc: "Oversee operations in hotels, resorts, and other lodging establishments." },
+            { id: 117, title: "Tourism Management", type: "degree", duration: "4 years", code: "BTM217", desc: "Develop and manage tourism products and services." },
+            { id: 118, title: "Event Management", type: "degree", duration: "4 years", code: "BEM218", desc: "Plan and execute events ranging from conferences to festivals." },
+            { id: 119, title: "Culinary Arts", type: "degree", duration: "4 years", code: "BCA219", desc: "Master the art of food preparation and kitchen management." },
+            { id: 120, title: "Nutrition and Dietetics", type: "degree", duration: "4 years", code: "BND220", desc: "Study the relationship between food, nutrition, and health." },
+            { id: 121, title: "Public Health", type: "degree", duration: "4 years", code: "BPH221", desc: "Protect and improve community health through education and policy." },
+            { id: 122, title: "Nursing", type: "degree", duration: "4 years", code: "BNUR222", desc: "Provide care to patients and support to their families." },
+            { id: 123, title: "Medicine", type: "degree", duration: "6 years", code: "BMED223", desc: "Diagnose and treat illnesses and injuries to improve patient health." },
+            { id: 124, title: "Pharmacy", type: "degree", duration: "5 years", code: "BPHA224", desc: "Prepare and dispense medications and provide drug information." },
+            { id: 125, title: "Dentistry", type: "degree", duration: "5 years", code: "BDEN225", desc: "Diagnose and treat problems with patients' teeth and gums." },
+            { id: 126, title: "Physiotherapy", type: "degree", duration: "4 years", code: "BPT226", desc: "Help patients recover from injuries and manage chronic conditions." },
+            { id: 127, title: "Occupational Therapy", type: "degree", duration: "4 years", code: "BOT227", desc: "Help patients develop or recover daily living and work skills." },
+            { id: 128, title: "Medical Laboratory Science", type: "degree", duration: "4 years", code: "BMLS228", desc: "Perform tests to help diagnose and treat diseases." },
+            { id: 129, title: "Radiography", type: "degree", duration: "4 years", code: "BRAD229", desc: "Use imaging equipment to help diagnose medical conditions." },
+            { id: 130, title: "Environmental Science", type: "degree", duration: "4 years", code: "BES230", desc: "Study the environment and develop solutions to environmental problems." },
+            { id: 131, title: "Agriculture", type: "degree", duration: "4 years", code: "BAGR231", desc: "Study farming techniques and agricultural business management." },
+            { id: 132, title: "Forestry", type: "degree", duration: "4 years", code: "BFOR232", desc: "Manage forests for timber, wildlife, and recreational purposes." },
+            { id: 133, title: "Fisheries", type: "degree", duration: "4 years", code: "BFIS233", desc: "Manage fish populations and aquatic ecosystems." },
+            { id: 134, title: "Wildlife Management", type: "degree", duration: "4 years", code: "BWM234", desc: "Conserve and manage wild animal populations and their habitats." },
+            { id: 135, title: "Architecture", type: "degree", duration: "5 years", code: "BARCH235", desc: "Design buildings and other physical structures." },
+            { id: 136, title: "Civil Engineering", type: "degree", duration: "4 years", code: "BCE236", desc: "Design and supervise construction of infrastructure projects." },
+            { id: 137, title: "Electrical Engineering", type: "degree", duration: "4 years", code: "BEE237", desc: "Design and develop electrical systems and equipment." },
+            { id: 138, title: "Mechanical Engineering", type: "degree", duration: "4 years", code: "BME238", desc: "Design and build mechanical devices and systems." },
+            { id: 139, title: "Chemical Engineering", type: "degree", duration: "4 years", code: "BCHE239", desc: "Apply chemistry to solve problems involving the production of chemicals." },
+            { id: 140, title: "Industrial Engineering", type: "degree", duration: "4 years", code: "BIE240", desc: "Optimize complex processes and systems in various industries." },
+            { id: 141, title: "Petroleum Engineering", type: "degree", duration: "4 years", code: "BPE241", desc: "Design methods for extracting oil and gas from underground reservoirs." },
+            { id: 142, title: "Mining Engineering", type: "degree", duration: "4 years", code: "BME242", desc: "Extract minerals from the earth for processing and use." },
+            { id: 143, title: "Education", type: "degree", duration: "4 years", code: "BED243", desc: "Prepare for a career in teaching and educational leadership." },
+            { id: 144, title: "Early Childhood Education", type: "degree", duration: "4 years", code: "BECE244", desc: "Specialize in teaching and caring for young children." },
+            { id: 145, title: "Special Needs Education", type: "degree", duration: "4 years", code: "BSNE245", desc: "Learn to support students with diverse learning needs." },
+            { id: 146, title: "Psychology", type: "degree", duration: "4 years", code: "BPSY246", desc: "Study human behavior and mental processes." },
+            { id: 147, title: "Sociology", type: "degree", duration: "4 years", code: "BSOC247", desc: "Study human society and social behavior." },
+            { id: 148, title: "Social Work", type: "degree", duration: "4 years", code: "BSW248", desc: "Help people solve and cope with problems in their everyday lives." },
+            { id: 149, title: "Law", type: "degree", duration: "4 years", code: "LLB249", desc: "Study legal systems and learn to apply laws to specific cases." },
+            { id: 150, title: "International Relations", type: "degree", duration: "4 years", code: "BIR250", desc: "Study relationships between countries and international organizations." },
+
+            // Masters Courses (50)
+            { id: 151, title: "Business Administration (MBA)", type: "masters", duration: "2 years", code: "MBA251", desc: "Advanced leadership training for managing businesses in African economies." },
+            { id: 152, title: "Data Science", type: "masters", duration: "18 months", code: "MDS252", desc: "Advanced analytics and machine learning for solving development challenges." },
+            { id: 153, title: "Public Health", type: "masters", duration: "2 years", code: "MPH253", desc: "Advanced training in healthcare management and policy for African contexts." },
+            { id: 154, title: "Public Administration", type: "masters", duration: "2 years", code: "MPA254", desc: "Develop skills for leadership in government and nonprofit organizations." },
+            { id: 155, title: "Education Leadership", type: "masters", duration: "2 years", code: "MED255", desc: "Prepare for administrative roles in educational institutions." },
+            { id: 156, title: "Computer Science", type: "masters", duration: "2 years", code: "MCS256", desc: "Advanced study of algorithms, systems, and computing theory." },
+            { id: 157, title: "Information Technology", type: "masters", duration: "18 months", code: "MIT257", desc: "Deepen knowledge of IT systems management and strategy." },
+            { id: 158, title: "Finance", type: "masters", duration: "2 years", code: "MFIN258", desc: "Advanced financial analysis and investment strategies." },
+            { id: 159, title: "Economics", type: "masters", duration: "2 years", code: "MEC259", desc: "Advanced economic theory and policy analysis." },
+            { id: 160, title: "Marketing", type: "masters", duration: "18 months", code: "MMKT260", desc: "Advanced marketing strategies and consumer behavior analysis." },
+            { id: 161, title: "Human Resource Management", type: "masters", duration: "2 years", code: "MHRM261", desc: "Strategic HR management and organizational development." },
+            { id: 162, title: "International Business", type: "masters", duration: "2 years", code: "MIB262", desc: "Global business strategies and cross-cultural management." },
+            { id: 163, title: "Supply Chain Management", type: "masters", duration: "18 months", code: "MSCM263", desc: "Advanced logistics and supply chain optimization." },
+            { id: 164, title: "Project Management", type: "masters", duration: "2 years", code: "MPM264", desc: "Advanced techniques for managing complex projects." },
+            { id: 165, title: "Environmental Management", type: "masters", duration: "2 years", code: "MEM265", desc: "Sustainable development and environmental policy." },
+            { id: 166, title: "Agriculture", type: "masters", duration: "2 years", code: "MAGR266", desc: "Advanced agricultural science and farming techniques." },
+            { id: 167, title: "Public Policy", type: "masters", duration: "2 years", code: "MPP267", desc: "Analysis and development of public policy solutions." },
+            { id: 168, title: "International Relations", type: "masters", duration: "2 years", code: "MIR268", desc: "Advanced study of global politics and diplomacy." },
+            { id: 169, title: "Journalism", type: "masters", duration: "18 months", code: "MJRN269", desc: "Advanced reporting techniques and media ethics." },
+            { id: 170, title: "Mass Communication", type: "masters", duration: "2 years", code: "MMC270", desc: "Advanced study of media effects and communication theory." },
+            { id: 171, title: "Public Relations", type: "masters", duration: "18 months", code: "MPR271", desc: "Strategic communication and reputation management." },
+            { id: 172, title: "Hospitality Management", type: "masters", duration: "2 years", code: "MHM272", desc: "Advanced hotel and restaurant management strategies." },
+            { id: 173, title: "Tourism Management", type: "masters", duration: "2 years", code: "MTM273", desc: "Sustainable tourism development and destination management." },
+            { id: 174, title: "Nutrition and Dietetics", type: "masters", duration: "2 years", code: "MND274", desc: "Advanced clinical nutrition and dietary planning." },
+            { id: 175, title: "Nursing", type: "masters", duration: "2 years", code: "MNUR275", desc: "Advanced nursing practice and healthcare leadership." },
+            { id: 176, title: "Clinical Psychology", type: "masters", duration: "2 years", code: "MCP276", desc: "Assessment and treatment of mental health disorders." },
+            { id: 177, title: "Social Work", type: "masters", duration: "2 years", code: "MSW277", desc: "Advanced clinical practice and social policy analysis." },
+            { id: 178, title: "Architecture", type: "masters", duration: "2 years", code: "MARCH278", desc: "Advanced architectural design and theory." },
+            { id: 179, title: "Urban Planning", type: "masters", duration: "2 years", code: "MUP279", desc: "Design and management of urban spaces and infrastructure." },
+            { id: 180, title: "Civil Engineering", type: "masters", duration: "2 years", code: "MCE280", desc: "Advanced structural design and construction management." },
+            { id: 181, title: "Electrical Engineering", type: "masters", duration: "2 years", code: "MEE281", desc: "Advanced electronics and power systems engineering." },
+            { id: 182, title: "Mechanical Engineering", type: "masters", duration: "2 years", code: "MME282", desc: "Advanced mechanical systems design and analysis." },
+            { id: 183, title: "Chemical Engineering", type: "masters", duration: "2 years", code: "MCHE283", desc: "Advanced process design and chemical production." },
+            { id: 184, title: "Renewable Energy", type: "masters", duration: "18 months", code: "MRE284", desc: "Advanced technologies for sustainable energy production." },
+            { id: 185, title: "Cybersecurity", type: "masters", duration: "2 years", code: "MCS285", desc: "Advanced techniques for protecting digital infrastructure." },
+            { id: 186, title: "Artificial Intelligence", type: "masters", duration: "2 years", code: "MAI286", desc: "Advanced machine learning and AI systems development." },
+            { id: 187, title: "Data Analytics", type: "masters", duration: "18 months", code: "MDA287", desc: "Advanced statistical analysis and data visualization." },
+            { id: 188, title: "Software Engineering", type: "masters", duration: "2 years", code: "MSE288", desc: "Advanced software development methodologies and architectures." },
+            { id: 189, title: "Cloud Computing", type: "masters", duration: "18 months", code: "MCC289", desc: "Advanced cloud infrastructure and services management." },
+            { id: 190, title: "Blockchain Technology", type: "masters", duration: "2 years", code: "MBT290", desc: "Advanced distributed ledger technologies and applications." },
+            { id: 191, title: "Education Technology", type: "masters", duration: "18 months", code: "MET291", desc: "Integration of technology in teaching and learning." },
+            { id: 192, title: "Special Needs Education", type: "masters", duration: "2 years", code: "MSNE292", desc: "Advanced strategies for inclusive education." },
+            { id: 193, title: "Curriculum Development", type: "masters", duration: "2 years", code: "MCD293", desc: "Design and evaluation of educational programs." },
+            { id: 194, title: "Linguistics", type: "masters", duration: "2 years", code: "MLIN294", desc: "Advanced study of language structure and use." },
+            { id: 195, title: "Literature", type: "masters", duration: "2 years", code: "MLIT295", desc: "Advanced literary analysis and criticism." },
+            { id: 196, title: "History", type: "masters", duration: "2 years", code: "MHIS296", desc: "Advanced historical research and interpretation." },
+            { id: 197, title: "Philosophy", type: "masters", duration: "2 years", code: "MPHI297", desc: "Advanced study of fundamental questions about existence and knowledge." },
+            { id: 198, title: "Fine Arts", type: "masters", duration: "2 years", code: "MFA298", desc: "Advanced studio practice and art theory." },
+            { id: 199, title: "Music", type: "masters", duration: "2 years", code: "MMUS299", desc: "Advanced musical performance, composition, or theory." },
+            { id: 200, title: "Film Studies", type: "masters", duration: "18 months", code: "MFS300", desc: "Advanced film theory, history, and production." }
+        ];
+
+        // Function to render courses
+        function renderCourses(coursesToRender) {
+            const coursesContainer = document.getElementById('courses-container');
+            coursesContainer.innerHTML = '';
+            
+            coursesToRender.forEach(course => {
+                const courseCard = document.createElement('div');
+                courseCard.className = 'course-card';
+                courseCard.dataset.type = course.type;
+                
+                courseCard.innerHTML = `
+                    <div class="course-header">
+                        <h3>${course.code}</h3>
+                        <span class="course-type ${course.type}">${course.type.toUpperCase()}</span>
+                    </div>
+                    <div class="course-body">
+                        <h4 class="course-title">${course.title}</h4>
+                        <p class="course-details">Duration: ${course.duration}</p>
+                        <p>${course.desc}</p>
+                    </div>
+                    <div class="course-footer">
+                        <span>Course ID: ${course.id}</span>
+                        <a href="https://www.royalafricancollege.mw/chipi.html" class="btn">Learn More</a>
+                    </div>
+                `;
+                
+                coursesContainer.appendChild(courseCard);
+            });
+        }
+
+        // Course filtering functionality
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Update active button
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                // Filter courses
+                const filter = button.dataset.filter;
+                
+                if (filter === 'all') {
+                    renderCourses(courses);
+                } else {
+                    const filteredCourses = courses.filter(course => course.type === filter);
+                    renderCourses(filteredCourses);
+                }
+            });
+        });
+
+        // Initial render - show all courses
+        window.addEventListener('load', function() {
+            renderCourses(courses);
+        });
+    </script>
+</body>
+</html>

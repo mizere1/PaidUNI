@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EliteCV AI | Premium Resume Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&family=Source+Serif+Pro&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb; --primary-dark: #1d4ed8; --secondary: #64748b;
+            --light: #f8fafc; --dark: #0f172a; --success: #10b981;
+            --warning: #f59e0b; --error: #ef4444; --border: #e2e8f0;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); --transition: all 0.3s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif; color: var(--dark);
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            line-height: 1.6; min-height: 100vh; padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 20px; padding: 10px 0; }
+        header h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; }
+        header p { font-size: 1.1rem; color: var(--secondary); max-width: 600px; margin: 0 auto; }
+        
+        .app-container.preview-mode .input-section { display: none; }
+        .app-container.preview-mode .preview-section { display: flex; }
+        
+        .input-section {
+            background: white; border-radius: 16px; box-shadow: var(--card-shadow);
+            display: flex; overflow: hidden; max-width: 800px; margin: 0 auto; min-height: 70vh;
+        }
+        .input-nav {
+            width: 60px; background-color: #f8fafc; padding: 15px 0;
+            border-right: 1px solid var(--border); display: flex; flex-direction: column;
+            justify-content: space-between; align-items: center;
+        }
+        .input-nav-main { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+        .nav-btn {
+            background: none; border: none; font-size: 1.5rem; color: var(--secondary);
+            cursor: pointer; padding: 15px; width: 100%; border-right: 3px solid transparent;
+            transition: var(--transition);
+        }
+        .nav-btn.hidden { display: none; }
+        .nav-btn:hover { color: var(--primary); }
+        .nav-btn.active { color: var(--primary); background-color: #eef2ff; border-right-color: var(--primary); }
+        
+        .add-section-btn {
+            background: none; border: 1px dashed var(--secondary); color: var(--secondary);
+            font-size: 1.2rem; cursor: pointer; width: 36px; height: 36px;
+            border-radius: 50%; transition: var(--transition); margin-bottom: 10px;
+        }
+        .add-section-btn:hover { background-color: var(--primary); color: white; border-style: solid; }
+
+        .input-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .form-section { display: none; }
+        .form-section.active { display: block; }
+
+        .section-title {
+            font-size: 1.5rem; font-weight: 600; margin-bottom: 20px; padding-bottom: 10px;
+            border-bottom: 2px solid var(--border); color: var(--primary); display: flex;
+            align-items: center; justify-content: space-between;
+        }
+        .section-title-text { flex: 1; outline: none; border-radius: 4px; padding: 0 5px;}
+        .section-title-text[contenteditable="true"] { border-bottom: 2px dashed var(--primary); cursor: text; background-color: #f5f7ff; }
+        .section-controls { display: flex; align-items: center; gap: 5px; }
+        .btn-ai-section, .btn-edit-section, .btn-delete-section {
+            background: none; border: none; cursor: pointer; font-size: 0.9rem; padding: 5px;
+            color: var(--secondary); transition: var(--transition);
+        }
+        .btn-ai-section:hover { color: #2563eb; }
+        .btn-edit-section:hover { color: #f59e0b; }
+        .btn-delete-section:hover { color: #ef4444; }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; }
+        input, textarea, select {
+            width: 100%; padding: 12px 14px; border: 1px solid var(--border);
+            border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 1rem;
+        }
+        textarea { min-height: 120px; resize: vertical; }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 14px 24px; background-color: var(--primary); color: white; border: none;
+            border-radius: 10px; font-size: 1rem; font-weight: 500; cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn:hover { background-color: var(--primary-dark); }
+        .btn-secondary { background-color: white; color: var(--primary); border: 1px solid var(--primary); }
+        .btn-full { width: 100%; }
+
+        .ai-suggestions { 
+            background-color: #f8fafc; border-left: 4px solid var(--primary); padding: 20px; 
+            margin-top: 25px; border-radius: 0 10px 10px 0; max-height: 300px; overflow-y: auto;
+        }
+        .ai-suggestions h4 { margin-bottom: 10px; }
+        .ai-suggestion-item { margin-bottom: 15px; }
+        .ai-suggestion-item h5 { color: var(--primary); margin-bottom: 5px; }
+        .ai-suggestion-item p { font-size: 0.9rem; color: var(--secondary); }
+        
+        .preview-section { background: white; border-radius: 16px; padding: 30px; box-shadow: var(--card-shadow); display: none; flex-direction: column; }
+        .cv-preview-container { flex: 1; border: 1px solid var(--border); border-radius: 12px; padding: 25px; overflow: auto; background: #fbfbfb; }
+        .cv-preview { background: white; box-shadow: 0 4px 12px rgba(0,0,0,0.05); padding: 40px; }
+        .cv-section { margin-bottom: 20px; }
+        .cv-section.hidden { display: none; }
+        .cv-item { margin-bottom: 15px; }
+
+        .cv-modern .cv-header { text-align: center; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 2px solid var(--primary); }
+        .cv-modern .cv-name { font-size: 2.2rem; font-weight: 700; color: var(--primary); }
+        .cv-modern .cv-section-title { font-size: 1.4rem; font-weight: 600; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 5px; margin-bottom: 15px; }
+        .cv-modern .item-description { margin-top: 5px; padding-left: 15px; border-left: 2px solid var(--border); }
+        .cv-modern .skill-item { display: inline-block; background: #f1f5f9; padding: 5px 12px; margin: 5px; border-radius: 20px; }
+        
+        .cv-classic { font-family: 'Source Serif Pro', serif; }
+        .cv-classic .cv-header { text-align: center; margin-bottom: 20px; }
+        .cv-classic .cv-name { color: var(--dark); font-size: 2rem; }
+        .cv-classic .cv-contact { border-top: 1px solid var(--dark); border-bottom: 1px solid var(--dark); padding: 8px 0; margin: 10px 0; }
+        .cv-classic .cv-section-title { font-size: 1.2rem; text-transform: uppercase; color: var(--dark); border-bottom: 2px solid var(--dark); margin-bottom: 10px; }
+        .cv-classic .skill-item { display: list-item; padding: 2px 0; list-style-position: inside; }
+        
+        .cv-standard { font-family: Arial, sans-serif; font-size: 11pt; }
+        .cv-standard .cv-header { text-align: center; padding-bottom: 15px; border-bottom: 2px solid var(--dark); margin-bottom: 20px; }
+        .cv-standard .cv-name { font-size: 24pt; font-weight: bold; color: var(--dark); }
+        .cv-standard .cv-section-title { font-size: 14pt; font-weight: bold; color: var(--dark); border-bottom: 1px solid var(--dark); margin-bottom: 10px; }
+        .cv-standard .item-description { padding-left: 15px; }
+        .cv-standard .skill-item { display: inline-block; margin-right: 10px; margin-bottom: 5px; }
+
+        .style-selector { margin-bottom: 20px; }
+        .style-options { display: flex; gap: 10px; margin-top: 10px; }
+        .style-option {
+            padding: 10px 15px; border: 1px solid var(--border); border-radius: 8px;
+            cursor: pointer; transition: var(--transition); text-align: center; flex: 1;
+        }
+        .style-option:hover { border-color: var(--primary); }
+        .style-option.active { border-color: var(--primary); background-color: #eef2ff; color: var(--primary); }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 400px; }
+        .modal h3 { margin-bottom: 20px; }
+        .modal-options button { display: block; width: 100%; text-align: left; padding: 12px; border: 1px solid var(--border); background: #f9fafb; margin-bottom: 10px; border-radius: 8px; cursor: pointer; }
+
+        .action-buttons { display: flex; gap: 10px; margin-top: 20px; align-items: center; }
+        
+        /* Payment Modal Styles */
+        .payment-modal { background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 450px; }
+        .payment-header {
+            background: #008060; color: white; padding: 25px;
+            text-align: center; border-radius: 12px 12px 0 0; margin: -30px -30px 20px;
+        }
+        .payment-logo {
+            font-size: 24px; font-weight: bold; margin-bottom: 10px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .payment-content { margin: 20px 0; }
+        .payment-amount {
+            text-align: center; padding: 15px; background: #f8f9fa;
+            border-radius: 10px; margin-bottom: 20px;
+        }
+        .payment-amount-value { font-size: 28px; font-weight: bold; color: #008060; }
+        .payment-amount-label { font-size: 16px; color: #5a6f87; }
+        .payment-form-group { margin-bottom: 20px; }
+        .payment-form-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+        .payment-form-group input, .payment-form-group select {
+            width: 100%; padding: 14px; border: 2px solid #ddd; border-radius: 10px;
+            font-size: 16px; transition: border-color 0.3s;
+        }
+        .payment-form-group input:focus, .payment-form-group select:focus {
+            border-color: #008060; outline: none;
+        }
+        .payment-form-group input.error, .payment-form-group select.error {
+            border-color: #e53935;
+        }
+        .payment-error { color: #e53935; font-size: 14px; margin-top: 5px; display: none; }
+        .payment-btn {
+            width: 100%; padding: 16px; background: #008060; color: white;
+            border: none; border-radius: 10px; font-size: 16px; font-weight: 600;
+            cursor: pointer; transition: background 0.3s;
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+        }
+        .payment-btn:hover { background: #006848; }
+        .payment-btn:disabled { background: #ddd; cursor: not-allowed; }
+        .payment-status {
+            margin-top: 20px; padding: 15px; border-radius: 10px; text-align: center; display: none;
+        }
+        .payment-status.success { background: rgba(67, 160, 71, 0.1); color: #43a047; display: block; }
+        .payment-status.error { background: rgba(229, 57, 53, 0.1); color: #e53935; display: block; }
+        .payment-status.pending { background: rgba(255, 152, 0, 0.1); color: #ff9800; display: block; }
+        .payment-progress-bar {
+            height: 6px; background: #ddd; border-radius: 3px; margin-top: 15px; overflow: hidden;
+        }
+        .payment-progress { height: 100%; background: #008060; width: 0%; transition: width 0.5s; }
+        .payment-countdown {
+            text-align: center; margin-top: 15px; font-size: 14px; color: #5a6f87; display: none;
+        }
+        .payment-footer {
+            text-align: center; padding: 20px 0 0; border-top: 1px solid #ddd;
+            font-size: 14px; color: #777; margin-top: 20px;
+        }
+        
+        /* AI Loading Indicator */
+        .ai-loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .ai-generating {
+            background-color: #e6f7ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 4px solid #1890ff;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header><h1>EliteCV AI Generator</h1><p>Create a professional, customized resume with AI assistance.</p></header>
+        <div class="app-container">
+            <div class="input-section">
+                <div class="input-nav">
+                    <div class="input-nav-main">
+                        <button class="nav-btn active" data-section="basic" title="Basic Information"><i class="fas fa-user-circle"></i></button>
+                        <button class="nav-btn" data-section="summary" title="Professional Summary"><i class="fas fa-file-alt"></i></button>
+                        <button class="nav-btn" data-section="experience" title="Work Experience"><i class="fas fa-briefcase"></i></button>
+                        <button class="nav-btn" data-section="projects" title="Projects"><i class="fas fa-lightbulb"></i></button>
+                        <button class="nav-btn" data-section="education" title="Education"><i class="fas fa-graduation-cap"></i></button>
+                        <button class="nav-btn" data-section="skills" title="Skills"><i class="fas fa-star"></i></button>
+                        <button class="nav-btn" data-section="achievements" title="Achievements"><i class="fas fa-trophy"></i></button>
+                        <button class="nav-btn" data-section="certifications" title="Certifications"><i class="fas fa-certificate"></i></button>
+                        <button class="nav-btn" data-section="languages" title="Languages"><i class="fas fa-language"></i></button>
+                        <button class="nav-btn" data-section="references" title="References"><i class="fas fa-users"></i></button>
+                        <button class="nav-btn" data-section="style" title="Style & Design"><i class="fas fa-palette"></i></button>
+                    </div>
+                    <div><button id="addSectionBtn" class="add-section-btn" title="Add Section"><i class="fas fa-plus"></i></button></div>
+                </div>
+                <div class="input-content">
+                    <div class="form-section active" data-section-content="basic">
+                        <h2 class="section-title">Basic Information</h2>
+                        <div class="form-group"><label for="fullName">Full Name</label><input type="text" id="fullName"></div>
+                        <div class="form-group"><label for="jobTitle">Job Title</label><input type="text" id="jobTitle"></div>
+                        <div class="form-group"><label for="email">Email</label><input type="email" id="email"></div>
+                        <div class="form-group"><label for="phone">Phone</label><input type="tel" id="phone"></div>
+                        <div class="form-group"><label for="location">Location</label><input type="text" id="location"></div>
+                        <div class="form-group"><label for="linkedin">LinkedIn</label><input type="text" id="linkedin" placeholder="linkedin.com/in/username"></div>
+                        <div class="form-group"><label for="github">GitHub</label><input type="text" id="github" placeholder="github.com/username"></div>
+                    </div>
+                    <div class="form-section" data-section-content="summary"><h2 class="section-title" data-section-title="summary"><span class="section-title-text">Professional Summary</span><div class="section-controls"><button class="btn-ai-section" data-section-name="summary" title="AI Generate"><i class="fas fa-magic"></i></button><button class="btn-edit-section" title="Edit Title"><i class="fas fa-pen"></i></button><button class="btn-delete-section" title="Delete Section"><i class="fas fa-trash-alt"></i></button></div></h2><div class="form-group"><textarea id="summary"></textarea><div class="ai-generating" id="ai-generating-summary">Generating content with AI... <span class="ai-loading"></span></div></div></div>
+                    <div class="form-section" data-section-content="experience"><h2 class="section-title" data-section-title="experience"><span class="section-title-text">Work Experience</span><div class="section-controls"><button class="btn-ai-section" data-section-name="experience" title="AI Generate"><i class="fas fa-magic"></i></button><button class="btn-edit-section" title="Edit Title"><i class="fas fa-pen"></i></button><button class="btn-delete-section" title="Delete Section"><i class="fas fa-trash-alt"></i></button></div></h2><div class="form-group"><textarea id="experience"></textarea><div class="ai-generating" id="ai-generating-experience">Generating content with AI... <span class="ai-loading"></span></div></div></div>
+                    <div class="form-section" data-section-content="projects"><h2 class="section-title" data-section-title="projects"><span class="section-title-text">Projects</span><div class="section-controls"><button class="btn-ai-section" data-section-name="projects" title="AI Generate"><i class="fas fa-magic"></i></button><button class="btn-edit-section" title="Edit Title"><i class="fas fa-pen"></i></button><button class="btn-delete-section" title="Delete Section"><i class="fas fa-trash-alt"></i></button></div></h2><div class="form-group"><textarea id="projects"></textarea><div class="ai-generating" id="ai-generating-projects">Generating content with AI... <span class="ai-loading"></span></div></div></div>
+                    <div class="form-section" data-section-content="education"><h2 class="section-title" data-section-title="education"><span class="section-title-text">Education</span><div class="section-controls"><button class="btn-ai-section" data-section-name="education" title="AI Generate"><i class="fas fa-magic"></i></button><button class="btn-edit-section" title="Edit Title"><i class="fas fa-pen"></i></button><button class="btn-delete-section" title="Delete Section"><i class="fas fa-trash-alt"></i></button></div></h2><div class="form-group"><textarea id="education"></textarea><div class="ai-generating" id="ai-generating-education">Generating content with AI... <span class="ai-loading"></span></div></div></div>
+                    <div class="form-section" data-section-content="skills"><h2 class="section-title" data-section-title="skills"><span class="section-title-text">Skills</span><div class="section-controls"><button class="btn-ai-section" data-section-name="skills" title="AI Generate"><i class="fas fa-magic"></i></button><button class="btn-edit-section" title="Edit Title"><i class="fas fa-pen"></i></button><button class="btn-delete-section" title="Delete Section"><i class="fas fa-trash-alt"></i></button></div></h2><div class="form-group"><textarea id="skills"></textarea><div class="ai-generating" id="ai-generating-skills">Generating content with AI... <span class="ai-loading"></span></div></div></div>
+                    <div class="form-section" data-section-content="achievements"><h2 class="section-title" data-section-title="achievements"><span class="section-title-text">Achievements</span><div class="section-controls"><button class="btn-ai-section" data-section-name="achievements" title="AI Generate"><i class="fas fa-magic"></i></button><button class="btn-edit-section" title="Edit Title"><i class="fas fa-pen"></i></button><button class="btn-delete-section" title="Delete Section"><i class="fas fa-trash-alt"></i></button></div></h2><div class="form-group"><textarea id="achievements"></textarea><div class="ai-generating" id="ai-generating-achievements">Generating content with AI... <span class="ai-loading"></span></div></div></div>
+                    <div class="form-section" data-section-content="certifications"><h2 class="section-title" data-section-title="certifications"><span class="section-title-text">Certifications</span><div class="section-controls"><button class="btn-ai-section" data-section-name="certifications" title="AI Generate"><i class="fas fa-magic"></i></button><button class="btn-edit-section" title="Edit Title"><i class="fas fa-pen"></i></button><button class="btn-delete-section" title="Delete Section"><i class="fas fa-trash-alt"></i></button></div></h2><div class="form-group"><textarea id="certifications"></textarea><div class="ai-generating" id="ai-generating-certifications">Generating content with AI... <span class="ai-loading"></span></div></div></div>
+                    <div class="form-section" data-section-content="languages"><h2 class="section-title" data-section-title="languages"><span class="section-title-text">Languages</span><div class="section-controls"><button class="btn-ai-section" data-section-name="languages" title="AI Generate"><i class="fas fa-magic"></i></button><button class="btn-edit-section" title="Edit Title"><i class="fas fa-pen"></i></button><button class="btn-delete-section" title="Delete Section"><i class="fas fa-trash-alt"></i></button></div></h2><div class="form-group"><textarea id="languages"></textarea><div class="ai-generating" id="ai-generating-languages">Generating content with AI... <span class="ai-loading"></span></div></div></div>
+                    <div class="form-section" data-section-content="references"><h2 class="section-title" data-section-title="references"><span class="section-title-text">References</span><div class="section-controls"><button class="btn-ai-section" data-section-name="references" title="AI Generate"><i class="fas fa-magic"></i></button><button class="btn-edit-section" title="Edit Title"><i class="fas fa-pen"></i></button><button class="btn-delete-section" title="Delete Section"><i class="fas fa-trash-alt"></i></button></div></h2><div class="form-group"><textarea id="references"></textarea><div class="ai-generating" id="ai-generating-references">Generating content with AI... <span class="ai-loading"></span></div></div></div>
+                    <div class="form-section" data-section-content="style">
+                        <h2 class="section-title">Design Options</h2>
+                        <div class="style-selector">
+                            <label>CV Style</label>
+                            <div class="style-options">
+                                <div class="style-option active" data-style="modern">Modern</div>
+                                <div class="style-option" data-style="classic">Classic</div>
+                                <div class="style-option" data-style="standard">Standard</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ai-suggestions">
+                        <h4><i class="fas fa-robot"></i> AI Suggestions</h4>
+                        <div id="suggestionContent">
+                            <p>Click the magic wand for AI suggestions tailored to your role.</p>
+                        </div>
+                    </div>
+                    <button id="previewCvBtn" class="btn btn-full" style="margin-top: 20px;"><i class="fas fa-eye"></i> Preview CV</button>
+                </div>
+            </div>
+            <div class="preview-section">
+                <h2 class="section-title"><span>CV Preview</span><button id="backToEditorBtn" class="btn btn-secondary"><i class="fas fa-edit"></i> Back to Editor</button></h2>
+                <div class="cv-preview-container"><div class="cv-preview" id="cvContent">
+                    <div class="cv-section" data-preview-for="basic"> <div class="cv-header"> <h1 class="cv-name" id="previewName"></h1> <p class="cv-title" id="previewTitle"></p> <p class="cv-contact" id="previewContact"></p> <p class="cv-links" id="previewLinks"></p> </div> </div>
+                    <div class="cv-section" data-preview-for="summary"><h3 class="cv-section-title">Professional Summary</h3><div id="previewSummary" class="item-description"></div></div>
+                    <div class="cv-section" data-preview-for="experience"><h3 class="cv-section-title">Work Experience</h3><div id="previewExperience"></div></div>
+                    <div class="cv-section" data-preview-for="projects"><h3 class="cv-section-title">Projects</h3><div id="previewProjects"></div></div>
+                    <div class="cv-section" data-preview-for="education"><h3 class="cv-section-title">Education</h3><div id="previewEducation"></div></div>
+                    <div class="cv-section" data-preview-for="skills"><h3 class="cv-section-title">Skills</h3><div id="previewSkills" class="skills-list"></div></div>
+                    <div class="cv-section" data-preview-for="achievements"><h3 class="cv-section-title">Achievements</h3><div id="previewAchievements"></div></div>
+                    <div class="cv-section" data-preview-for="certifications"><h3 class="cv-section-title">Certifications</h3><div id="previewCertifications"></div></div>
+                    <div class="cv-section" data-preview-for="languages"><h3 class="cv-section-title">Languages</h3><div id="previewLanguages"></div></div>
+                    <div class="cv-section" data-preview-for="references"><h3 class="cv-section-title">References</h3><div id="previewReferences"></div></div>
+                </div></div>
+                <div class="action-buttons">
+                    <div class="form-group">
+                        <label for="exportFormat">Export Format</label>
+                        <select id="exportFormat">
+                            <option value="pdf">PDF</option>
+                            <option value="doc">MS Word (.doc)</option>
+                            <option value="txt">Text</option>
+                        </select>
+                    </div>
+                    <button id="exportBtn" class="btn"><i class="fas fa-download"></i> Export</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Section Modal -->
+    <div class="modal-overlay" id="addSectionModal"><div class="modal"><h3>Add a Section</h3><div class="modal-options" id="modalOptions"></div><button id="closeModalBtn" class="btn btn-secondary" style="margin-top: 10px;">Close</button></div></div>
+    
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="payment-modal">
+            <div class="payment-header">
+                <div class="payment-logo">
+                    <span class="logo-icon">💰</span>
+                    <span>Malipo Pay</span>
+                </div>
+                <p>Secure mobile payment processing</p>
+            </div>
+            
+            <div class="payment-content">
+                <div class="payment-amount">
+                    <div class="payment-amount-label">Payment Amount</div>
+                    <div class="payment-amount-value">MK 5000</div>
+                </div>
+                
+                <h2>Payment Details</h2>
+                <p style="margin: 10px 0 20px; color: #777;">Enter your mobile money details to complete payment</p>
+                
+                <div class="payment-form-group">
+                    <label for="payment-phone">Phone Number</label>
+                    <input type="text" id="payment-phone" placeholder="265991234567" required>
+                    <div class="payment-error" id="payment-phone-error">Please enter a valid Malawi phone number (e.g., 265991234567)</div>
+                </div>
+                
+                <div class="payment-form-group">
+                    <label for="payment-wallet">Select Wallet</label>
+                    <select id="payment-wallet" required>
+                        <option value="1">Airtel Money</option>
+                        <option value="2">Mpamba</option>
+                    </select>
+                </div>
+                
+                <input type="hidden" id="payment-amount" value="5000">
+                
+                <button id="paymentBtn" class="payment-btn">
+                    <span>Pay Now MK 5000</span>
+                    <span id="payment-btn-spinner" style="display: none;">⏳</span>
+                </button>
+                
+                <div class="payment-progress-bar">
+                    <div class="payment-progress" id="payment-progress"></div>
+                </div>
+                
+                <div class="payment-countdown" id="payment-countdown" style="display: none;">
+                    Checking payment status: <span id="payment-countdown-value">30</span> seconds remaining
+                </div>
+                
+                <div class="payment-status" id="payment-status"></div>
+            </div>
+            
+            <div class="payment-footer">
+                <p>Secure payment powered by Malipo</p>
+                <p style="margin-top: 5px; font-size: 12px;">© 2023 Malipo Payments. All rights reserved.</p>
+            </div>
+            
+            <button id="closePaymentModalBtn" class="btn btn-secondary" style="margin-top: 20px; width: 100%;">Cancel Payment</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const { jsPDF } = window.jspdf;
+            const appContainer = document.querySelector('.app-container');
+            const inputs = {
+                fullName: document.getElementById('fullName'), jobTitle: document.getElementById('jobTitle'),
+                email: document.getElementById('email'), phone: document.getElementById('phone'), location: document.getElementById('location'),
+                linkedin: document.getElementById('linkedin'), github: document.getElementById('github'),
+                summary: document.getElementById('summary'), experience: document.getElementById('experience'),
+                projects: document.getElementById('projects'), education: document.getElementById('education'),
+                skills: document.getElementById('skills'), achievements: document.getElementById('achievements'),
+                certifications: document.getElementById('certifications'), languages: document.getElementById('languages'),
+                references: document.getElementById('references')
+            };
+            const previews = {
+                name: document.getElementById('previewName'), title: document.getElementById('previewTitle'),
+                contact: document.getElementById('previewContact'), links: document.getElementById('previewLinks'),
+                summary: document.getElementById('previewSummary'), experience: document.getElementById('previewExperience'),
+                projects: document.getElementById('previewProjects'), education: document.getElementById('previewEducation'),
+                skills: document.getElementById('previewSkills'), achievements: document.getElementById('previewAchievements'),
+                certifications: document.getElementById('previewCertifications'), languages: document.getElementById('previewLanguages'),
+                references: document.getElementById('previewReferences')
+            };
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const formSections = document.querySelectorAll('.form-section');
+            const previewCvBtn = document.getElementById('previewCvBtn');
+            const backToEditorBtn = document.getElementById('backToEditorBtn');
+            const addSectionBtn = document.getElementById('addSectionBtn');
+            const addSectionModal = document.getElementById('addSectionModal');
+            const modalOptions = document.getElementById('modalOptions');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            const exportFormat = document.getElementById('exportFormat');
+            const suggestionContent = document.getElementById('suggestionContent');
+            const cvContent = document.getElementById('cvContent');
+            const styleOptions = document.querySelectorAll('.style-option');
+            
+            // Payment elements
+            const paymentModal = document.getElementById('paymentModal');
+            const paymentPhoneInput = document.getElementById('payment-phone');
+            const paymentWalletSelect = document.getElementById('payment-wallet');
+            const paymentAmountInput = document.getElementById('payment-amount');
+            const paymentBtn = document.getElementById('paymentBtn');
+            const paymentStatusEl = document.getElementById('payment-status');
+            const paymentProgressBar = document.getElementById('payment-progress');
+            const paymentBtnSpinner = document.getElementById('payment-btn-spinner');
+            const paymentPhoneError = document.getElementById('payment-phone-error');
+            const paymentCountdownEl = document.getElementById('payment-countdown');
+            const paymentCountdownValue = document.getElementById('payment-countdown-value');
+            const closePaymentModalBtn = document.getElementById('closePaymentModalBtn');
+            
+            // AI Generating indicators
+            const aiGeneratingIndicators = {
+                summary: document.getElementById('ai-generating-summary'),
+                experience: document.getElementById('ai-generating-experience'),
+                projects: document.getElementById('ai-generating-projects'),
+                education: document.getElementById('ai-generating-education'),
+                skills: document.getElementById('ai-generating-skills'),
+                achievements: document.getElementById('ai-generating-achievements'),
+                certifications: document.getElementById('ai-generating-certifications'),
+                languages: document.getElementById('ai-generating-languages'),
+                references: document.getElementById('ai-generating-references')
+            };
+            
+            // Track payment status
+            let paymentCompleted = false;
+            let paymentCheckInterval;
+            let paymentCountdown = 30;
+
+            // Gemini AI API integration
+            // IMPORTANT: Replace with your own Gemini API Key from Google AI Studio.
+            const GEMINI_API_KEY = 'AIzaSyDZB3qrRO6h3cSwLgDt9Xv2oCZAmRFMw74';
+            const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${GEMINI_API_KEY}`;
+
+            // Function to call Gemini AI API
+            async function generateWithGemini(prompt) {
+                try {
+                    const response = await fetch(GEMINI_API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            contents: [{
+                                parts: [{
+                                    text: prompt
+                                }]
+                            }],
+                            // Optional: Configure safety settings if you encounter blocking
+                            "safetySettings": [
+                                { "category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_MEDIUM_AND_ABOVE" },
+                                { "category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_MEDIUM_AND_ABOVE" },
+                                { "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_MEDIUM_AND_ABOVE" },
+                                { "category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_MEDIUM_AND_ABOVE" }
+                            ]
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json().catch(() => null);
+                        console.error('API Error Response:', errorData);
+                        throw new Error(`API error: ${response.status} - ${errorData?.error?.message || 'Unknown error'}`);
+                    }
+
+                    const data = await response.json();
+
+                    if (!data.candidates || data.candidates.length === 0 || !data.candidates[0].content || !data.candidates[0].content.parts) {
+                        console.error('Invalid response from Gemini API:', data);
+                        if (data.promptFeedback && data.promptFeedback.blockReason) {
+                             throw new Error(`Content generation blocked. Reason: ${data.promptFeedback.blockReason}. Please adjust the prompt.`);
+                        }
+                        throw new Error('Failed to generate content. The AI returned an empty or invalid response.');
+                    }
+                    
+                    return data.candidates[0].content.parts[0].text;
+                } catch (error) {
+                    console.error('Error calling Gemini API:', error);
+                    // Re-throw the error to be caught by the calling function
+                    throw error;
+                }
+            }
+
+            // Enhanced AI suggestions with more detailed advice
+            const aiSuggestions = {
+                summary: [
+                    {title: "Length", content: "Keep your summary concise - 3-4 sentences maximum. Hiring managers typically spend only 6-7 seconds on an initial resume review."},
+                    {title: "Targeting", content: "Include keywords from the job description. Many companies use ATS (Applicant Tracking Systems) that scan for specific terms."},
+                    {title: "Accomplishments", content: "Mention 1-2 key achievements that demonstrate your value. Use numbers whenever possible (e.g., 'increased efficiency by 25%')."},
+                    {title: "Customization", content: "Tailor your summary for each application. Research the company and mention how you can address their specific needs."}
+                ],
+                experience: [
+                    {title: "Action Verbs", content: "Start each bullet point with a strong action verb (Managed, Developed, Created, Implemented, Increased, Reduced, etc.)."},
+                    {title: "Quantify Results", content: "Use numbers to demonstrate impact: 'Increased sales by 15%', 'Managed a team of 5', 'Reduced costs by $50,000'."},
+                    {title: "Relevance", content: "Focus on experiences most relevant to the target position. Consider removing or shortening older or less relevant roles."},
+                    {title: "Skills Demonstration", content: "Showcase both technical and soft skills through your accomplishments. Instead of 'Responsible for team management', try 'Led a team of 5 developers to deliver projects 20% faster'."}
+                ],
+                projects: [
+                    {title: "Project Scope", content: "Clearly describe the scale and impact of each project. Mention team size, budget, timeline, and stakeholders if relevant."},
+                    {title: "Technical Details", content: "Include technologies used, your specific role, and technical challenges overcome."},
+                    {title: "Results", content: "Highlight measurable outcomes and how the project benefited the organization or users."},
+                    {title: "Portfolio Link", content: "Consider adding links to live projects or GitHub repositories if applicable to your field."}
+                ],
+                education: [
+                    {title: "Relevant Coursework", content: "Include particularly relevant courses, especially if you're a recent graduate with limited work experience."},
+                    {title: "Academic Achievements", content: "Mention honors, scholarships, or awards if they're noteworthy (e.g., magna cum laude, Dean's List)."},
+                    {title: "Thesis/Projects", content: "Include significant academic projects or research that demonstrate relevant skills."},
+                    {title: "Ongoing Education", content: "List relevant certifications, workshops, or courses even if they didn't lead to a degree."}
+                ],
+                skills: [
+                    {title: "Categorization", content: "Group related skills together (Technical, Soft Skills, Languages, etc.) for better readability."},
+                    {title: "Relevance", content: "Prioritize skills mentioned in the job description. Research industry-standard skills for your target role."},
+                    {title: "Proficiency Levels", content: "Consider indicating proficiency levels (Beginner, Intermediate, Advanced, Expert) for technical skills."},
+                    {title: "Verification", content: "Be prepared to demonstrate your listed skills in an interview. Only include skills you're comfortable being tested on."}
+                ],
+                achievements: [
+                    {title: "Quantification", content: "Where possible, include numbers to quantify your achievements (awards won, people impacted, money saved)."},
+                    {title: "Relevance", content: "Focus on professional achievements rather than personal ones, unless they clearly demonstrate relevant skills."},
+                    {title: "Recognition", content: "Include awards, publications, patents, speaking engagements, or other forms of professional recognition."},
+                    {title: "Recent Achievements", content: "Prioritize recent achievements, especially those from the last 3-5 years."}
+                ],
+                certifications: [
+                    {title: "Relevance", content: "Include certifications that are directly relevant to your target role or industry."},
+                    {title: "Dates", content: "Include completion dates and expiration dates (if applicable) for certifications."},
+                    {title: "Ongoing", content: "Mention certifications in progress with expected completion dates."},
+                    {title: "Verification", content: "Be prepared to provide verification of your certifications during the hiring process."}
+                ],
+                languages: [
+                    {title: "Proficiency Levels", content: "Use standard proficiency levels: Native, Fluent, Proficient, Intermediate, Basic."},
+                    {title: "Relevance", content: "Highlight languages that are particularly relevant to the position or company."},
+                    {title: "Certification", content: "Mention any official language proficiency certifications (e.g., TOEFL, DELE)."},
+                    {title: "Professional Use", content: "Note if you've used the language in a professional context."}
+                ],
+                references: [
+                    {title: "Preparation", content: "Always ask for permission before listing someone as a reference."},
+                    {title: "Relevance", content: "Choose references who can speak knowledgeably about your work, preferably former managers or senior colleagues."},
+                    {title: "Diversity", content: "Include references from different organizations or roles if possible to show various perspectives."},
+                    {title: "Information", content: "Provide each reference's name, title, company, relationship to you, and contact information."}
+                ]
+            };
+
+            // Payment functions
+            function validatePhone(phone) {
+                const regex = /^265[0-9]{9}$/;
+                return regex.test(phone);
+            }
+            
+            function updatePaymentProgress(percent) {
+                paymentProgressBar.style.width = percent + '%';
+            }
+            
+            function showPaymentError(message) {
+                paymentStatusEl.className = 'payment-status error';
+                paymentStatusEl.innerHTML = `<strong>Error:</strong> ${message}`;
+                paymentBtn.disabled = false;
+                paymentBtnSpinner.style.display = 'none';
+                paymentBtn.innerHTML = '<span>Try Again</span>';
+                paymentCountdownEl.style.display = 'none';
+                
+                if (paymentCheckInterval) {
+                    clearInterval(paymentCheckInterval);
+                }
+            }
+            
+            function showPaymentSuccess(message) {
+                paymentStatusEl.className = 'payment-status success';
+                paymentStatusEl.innerHTML = `<strong>Success:</strong> ${message}`;
+                updatePaymentProgress(100);
+                paymentCompleted = true;
+                
+                if (paymentCheckInterval) {
+                    clearInterval(paymentCheckInterval);
+                }
+                
+                // Enable export functionality
+                exportBtn.disabled = false;
+                exportBtn.innerHTML = '<i class="fas fa-download"></i> Export';
+                
+                // Close modal after 2 seconds
+                setTimeout(() => {
+                    paymentModal.classList.remove('active');
+                    // Proceed with export after successful payment
+                    exportCV();
+                }, 2000);
+            }
+            
+            function showPaymentPending(message) {
+                paymentStatusEl.className = 'payment-status pending';
+                paymentStatusEl.innerHTML = message;
+            }
+            
+            function checkPaymentStatus(merchantTrxId, attempts = 0) {
+                if (attempts >= 30) {
+                    showPaymentError("Payment confirmation timed out. Please check your mobile money account.");
+                    return;
+                }
+                
+                paymentCountdown -= 2;
+                paymentCountdownValue.textContent = paymentCountdown;
+                
+                fetch(`https://app.malipo.mw/api/v1/payment/enquire/${merchantTrxId}`, {
+                    method: "GET",
+                    headers: {
+                        "x-api-key": "5acad0f72269cd7880640143cd82c128",
+                        "x-app-id": "502653465"
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log("Payment status check:", data);
+                    
+                    if (data.status === "Completed" || data.data?.status === "Completed") {
+                        showPaymentSuccess("Payment confirmed! Your CV will be downloaded shortly.");
+                    } else if (data.status === "Failed" || data.data?.status === "Failed") {
+                        showPaymentError("Payment failed. Please try again.");
+                    } else {
+                        setTimeout(() => {
+                            checkPaymentStatus(merchantTrxId, attempts + 1);
+                        }, 2000);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error checking payment status:", error);
+                    setTimeout(() => {
+                        checkPaymentStatus(merchantTrxId, attempts + 1);
+                    }, 2000);
+                });
+            }
+            
+            function initiatePayment() {
+                const phone = paymentPhoneInput.value.trim();
+                const amount = parseInt(paymentAmountInput.value);
+                const wallet = parseInt(paymentWalletSelect.value);
+                
+                paymentPhoneError.style.display = 'none';
+                paymentPhoneInput.classList.remove('error');
+                
+                if (!validatePhone(phone)) {
+                    paymentPhoneError.style.display = 'block';
+                    paymentPhoneInput.classList.add('error');
+                    return;
+                }
+                
+                paymentBtn.disabled = true;
+                paymentBtnSpinner.style.display = 'inline';
+                updatePaymentProgress(30);
+                showPaymentPending("Initiating payment request...");
+                paymentCountdown = 30;
+                paymentCountdownValue.textContent = paymentCountdown;
+                paymentCountdownEl.style.display = 'block';
+                
+                const merchantTrxId = "TX" + Date.now();
+                
+                try {
+                    updatePaymentProgress(40);
+                    fetch("https://app.malipo.mw/api/v1/paymentrequest", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "x-api-key": "5acad0f72269cd7880640143cd82c128",
+                            "x-app-id": "502653465"
+                        },
+                        body: JSON.stringify({
+                            merchantTrxId: merchantTrxId,
+                            customerPhone: phone,
+                            bankId: wallet,
+                            amount: amount
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log("Payment response:", data);
+                        
+                        if (data.status === 'success' || data.success === true || 
+                            (data.message && data.message.includes('success')) || data.status === 'Pending') {
+                            showPaymentPending("Payment initiated. Waiting for confirmation...");
+                            updatePaymentProgress(60);
+                            
+                            checkPaymentStatus(merchantTrxId);
+                        } else {
+                            showPaymentError("Payment initiation failed: " + (data.message || "Unknown error"));
+                        }
+                    })
+                    .catch(err => {
+                        console.error("Payment error:", err);
+                        showPaymentError("Error processing payment: " + err.message);
+                    });
+                } catch (err) {
+                    console.error("Payment error:", err);
+                    showPaymentError("Error processing payment: " + err.message);
+                }
+            }
+            
+            function openPaymentModal() {
+                paymentCompleted = false;
+                paymentStatusEl.className = 'payment-status';
+                paymentStatusEl.innerHTML = '';
+                paymentStatusEl.style.display = 'none';
+                paymentProgressBar.style.width = '0%';
+                paymentPhoneInput.value = '';
+                paymentWalletSelect.value = '1';
+                paymentCountdownEl.style.display = 'none';
+                paymentBtn.disabled = false;
+                paymentBtnSpinner.style.display = 'none';
+                paymentBtn.innerHTML = '<span>Pay Now MK 5000</span>';
+                
+                paymentModal.classList.add('active');
+            }
+            
+            function parseContent(text) {
+                return text.split('\n\n').map(block => {
+                    if (!block) return null;
+                    const lines = block.split('\n');
+                    const firstLine = lines[0];
+                    const description = lines.slice(1).map(line => line.replace(/^- /, '')).join('\n');
+                    const titleMatch = firstLine.match(/^(.*?) at (.*?)\s\((.*?)\)$/);
+                    if (titleMatch) return { title: titleMatch[1], subtitle: titleMatch[2], date: titleMatch[3], description };
+                    const degreeMatch = firstLine.match(/^(.*?), (.*?)\s\((.*?)\)$/);
+                    if (degreeMatch) return { title: degreeMatch[1], subtitle: degreeMatch[2], date: degreeMatch[3], description };
+                    const projectMatch = firstLine.match(/^(.*?)\s\((.*?)\)$/);
+                    if(projectMatch) return { title: projectMatch[1], date: projectMatch[2], description };
+                    return { title: firstLine, description };
+                }).filter(Boolean);
+            }
+
+            function renderSection(previewEl, content) {
+                previewEl.innerHTML = '';
+                content.forEach(item => {
+                    const el = document.createElement('div');
+                    el.className = 'cv-item';
+                    el.innerHTML = `<div class="item-title"><strong>${item.title}</strong></div>` +
+                        (item.subtitle ? `<div class="item-subtitle">${item.subtitle}</div>` : '') +
+                        (item.date ? `<div class="item-date">${item.date}</div>` : '') +
+                        (item.description ? `<div class="item-description">${item.description.replace(/\n/g, '<br>')}</div>` : '');
+                    previewEl.appendChild(el);
+                });
+            }
+
+            function updatePreview() {
+                previews.name.textContent = inputs.fullName.value;
+                previews.title.textContent = inputs.jobTitle.value;
+                previews.contact.textContent = [inputs.email.value, inputs.phone.value, inputs.location.value].filter(Boolean).join(' • ');
+                previews.links.textContent = [inputs.linkedin.value, inputs.github.value].filter(Boolean).join(' • ');
+                
+                Object.keys(inputs).forEach(key => {
+                    if (key.match(/fullName|jobTitle|email|phone|location|linkedin|github/)) return;
+                    if(previews[key]) {
+                        const formSectionEl = document.querySelector(`[data-section-content="${key}"]`);
+                        const cvSectionEl = document.querySelector(`[data-preview-for="${key}"]`);
+                        const title = formSectionEl.querySelector('.section-title-text').textContent;
+                        cvSectionEl.querySelector('.cv-section-title').textContent = title;
+                        
+                        if(key === 'skills'){
+                            previews.skills.innerHTML = (inputs.skills.value || '').split(',')
+                                .map(skill => skill.trim() ? `<span class="skill-item">${skill.trim()}</span>` : '')
+                                .join('');
+                        } else {
+                            renderSection(previews[key], parseContent(inputs[key].value));
+                        }
+                    }
+                });
+                updateCVStyle();
+            }
+
+            function updateCVStyle() {
+                const activeStyle = document.querySelector('.style-option.active')?.dataset.style || 'modern';
+                cvContent.className = 'cv-preview ' + `cv-${activeStyle}`;
+            }
+
+            function exportCV() {
+                if (!paymentCompleted) {
+                    openPaymentModal();
+                    return;
+                }
+                
+                const format = exportFormat.value;
+                if (format === 'pdf') downloadPDF();
+                else if (format === 'doc') exportAsDoc();
+                else {
+                    const content = cvContent.innerText;
+                    const blob = new Blob([content], { type: 'text/plain' });
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = 'resume.txt';
+                    a.click();
+                }
+                
+                // Reset payment status after export
+                paymentCompleted = false;
+            }
+
+            function exportAsDoc() {
+                let htmlContent = `
+                    <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                    <head><meta charset='utf-8'><title>CV</title></head>
+                    <body>
+                        <div style="text-align:center;">
+                            <h1>${inputs.fullName.value}</h1>
+                            <p>${inputs.jobTitle.value}</p>
+                            <p>${[inputs.email.value, inputs.phone.value, inputs.location.value].filter(Boolean).join(' | ')}</p>
+                        </div>
+                `;
+                document.querySelectorAll('.cv-section:not(.hidden)').forEach(section => {
+                    const titleEl = section.querySelector('.cv-section-title');
+                    const contentEl = section.querySelector('div:not(.cv-header), .skills-list');
+                    if (titleEl && contentEl && section.dataset.previewFor !== 'basic') {
+                        htmlContent += `<h2>${titleEl.textContent}</h2>`;
+                        htmlContent += `<div>${contentEl.innerHTML}</div><br>`;
+                    }
+                });
+                htmlContent += '</body></html>';
+                const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(htmlContent);
+                const fileDownload = document.createElement("a");
+                fileDownload.href = source;
+                fileDownload.download = 'resume.doc';
+                fileDownload.click();
+            }
+
+            function downloadPDF() {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'pt', 'a4');
+                const leftMargin = 40;
+                const contentWidth = doc.internal.pageSize.width - leftMargin * 2;
+                let yPos = 60;
+
+                const activeStyle = document.querySelector('.style-option.active')?.dataset.style || 'modern';
+                const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+                const darkColor = getComputedStyle(document.documentElement).getPropertyValue('--dark').trim();
+
+                const checkPageBreak = (spaceNeeded) => {
+                    if (yPos + spaceNeeded > doc.internal.pageSize.height - 40) {
+                        doc.addPage();
+                        yPos = 60;
+                    }
+                };
+
+                // --- Header ---
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(24).setTextColor(activeStyle === 'modern' ? primaryColor : darkColor);
+                doc.text(inputs.fullName.value, doc.internal.pageSize.width / 2, yPos, { align: 'center' });
+                yPos += 22;
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(12).setTextColor(darkColor);
+                doc.text(inputs.jobTitle.value, doc.internal.pageSize.width / 2, yPos, { align: 'center' });
+                yPos += 15;
+                doc.setFontSize(10).text([inputs.email.value, inputs.phone.value, inputs.location.value].filter(Boolean).join(' | '), doc.internal.pageSize.width / 2, yPos, { align: 'center' });
+                yPos += 25;
+
+                // --- Sections ---
+                document.querySelectorAll('.cv-section:not(.hidden)').forEach(section => {
+                    const sectionId = section.dataset.previewFor;
+                    if(sectionId === 'basic') return;
+
+                    const titleEl = section.querySelector('.cv-section-title');
+                    const contentEl = section.querySelector('div:not(.cv-header), .skills-list');
+                    
+                    if (titleEl && contentEl) {
+                        checkPageBreak(30);
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(14).setTextColor(activeStyle === 'modern' ? primaryColor : darkColor);
+                        doc.text(titleEl.textContent.toUpperCase(), leftMargin, yPos);
+                        doc.setDrawColor(activeStyle === 'modern' ? primaryColor : darkColor).setLineWidth(0.5).line(leftMargin, yPos + 2, leftMargin + contentWidth, yPos + 2);
+                        yPos += 20;
+
+                        doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor('#333');
+                        
+                        const items = parseContent(inputs[sectionId].value);
+                        items.forEach(item => {
+                            checkPageBreak(20);
+                            doc.setFont('helvetica', 'bold').text(item.title, leftMargin, yPos);
+                            if(item.date) doc.setFont('helvetica', 'normal').text(item.date, doc.internal.pageSize.width - leftMargin, yPos, { align: 'right' });
+                            yPos += 12;
+
+                            if(item.subtitle) {
+                                doc.setFont('helvetica', 'italic').text(item.subtitle, leftMargin, yPos);
+                                yPos += 12;
+                            }
+                            if(item.description){
+                                const descLines = doc.splitTextToSize(item.description, contentWidth - 10);
+                                checkPageBreak(descLines.length * 12);
+                                doc.text(descLines, leftMargin + 5, yPos);
+                                yPos += descLines.length * 12;
+                            }
+                            yPos += 5;
+                        });
+                        yPos += 15; // Padding after section
+                    }
+                });
+
+                doc.save('resume.pdf');
+            }
+            
+            function handleNavClick(e) {
+                const section = e.currentTarget.dataset.section;
+                navButtons.forEach(b => b.classList.remove('active'));
+                formSections.forEach(s => s.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+                document.querySelector(`[data-section-content="${section}"]`).classList.add('active');
+                
+                updateAISuggestions(section);
+            }
+
+            function updateAISuggestions(section) {
+                if (aiSuggestions[section]) {
+                    let suggestionsHTML = '';
+                    aiSuggestions[section].forEach(suggestion => {
+                        suggestionsHTML += `
+                            <div class="ai-suggestion-item">
+                                <h5>${suggestion.title}</h5>
+                                <p>${suggestion.content}</p>
+                            </div>
+                        `;
+                    });
+                    suggestionContent.innerHTML = suggestionsHTML;
+                } else {
+                    suggestionContent.innerHTML = '<p>No specific suggestions available for this section.</p>';
+                }
+            }
+
+            function handleSectionDelete(e) {
+                const sectionName = e.currentTarget.closest('.form-section').dataset.sectionContent;
+                document.querySelector(`.nav-btn[data-section="${sectionName}"]`).classList.add('hidden');
+                document.querySelector(`.cv-section[data-preview-for="${sectionName}"]`).classList.add('hidden');
+                if(e.currentTarget.closest('.form-section').classList.contains('active')){
+                    document.querySelector('.nav-btn:not(.hidden)').click();
+                }
+            }
+            
+            function handleSectionEdit(e) {
+                const titleSpan = e.currentTarget.closest('.section-title').querySelector('.section-title-text');
+                titleSpan.contentEditable = true;
+                titleSpan.focus();
+                const originalText = titleSpan.textContent;
+                const save = () => {
+                    titleSpan.contentEditable = false;
+                    titleSpan.removeEventListener('blur', save);
+                    titleSpan.removeEventListener('keydown', handleKey);
+                    updatePreview();
+                };
+                const handleKey = (evt) => {
+                    if (evt.key === 'Enter') { evt.preventDefault(); save(); }
+                    if (evt.key === 'Escape') { titleSpan.textContent = originalText; save(); }
+                };
+                titleSpan.addEventListener('blur', save);
+                titleSpan.addEventListener('keydown', handleKey);
+            }
+
+            function openAddSectionModal() {
+                modalOptions.innerHTML = '';
+                document.querySelectorAll('.nav-btn.hidden').forEach(btn => {
+                    if (btn.dataset.section === 'basic' || btn.dataset.section === 'style') return;
+                    const restoreBtn = document.createElement('button');
+                    restoreBtn.textContent = btn.title;
+                    restoreBtn.onclick = () => {
+                        btn.classList.remove('hidden');
+                        document.querySelector(`.cv-section[data-preview-for="${btn.dataset.section}"]`).classList.remove('hidden');
+                        openAddSectionModal();
+                    };
+                    modalOptions.appendChild(restoreBtn);
+                });
+                addSectionModal.classList.add('active');
+            }
+            
+            async function generateSectionWithAI(sectionName) {
+                // Show loading indicator
+                if (aiGeneratingIndicators[sectionName]) {
+                    aiGeneratingIndicators[sectionName].style.display = 'block';
+                }
+                
+                const jobTitle = inputs.jobTitle.value || 'professional';
+                const fullName = inputs.fullName.value || 'the candidate';
+                
+                // Create a prompt based on the section
+                let prompt = '';
+                const basePrompt = `You are a professional resume writing assistant. Your goal is to generate content for a resume section. The candidate's name is "${fullName}" and their target job title is "${jobTitle}".\n\n`;
+
+                switch(sectionName) {
+                    case 'summary':
+                        prompt = basePrompt + `Write a compelling professional summary, 2-4 sentences long. It should be a concise, impactful statement that highlights key qualifications, experience, and skills relevant to the target role. Do not use markdown.`;
+                        break;
+                    case 'experience':
+                        prompt = basePrompt + `Generate 2 realistic work experience entries. For each entry, provide a job title, company name, and date range. Below this, list 3-4 bullet points describing key responsibilities and quantifiable achievements.
+                        
+                        IMPORTANT: Format EACH entry EXACTLY as follows, with a blank line separating entries:
+                        Job Title at Company Name (Start Date - End Date)
+                        - Achievement or responsibility 1.
+                        - Achievement or responsibility 2.
+                        - Achievement or responsibility 3.
+
+                        Example:
+                        Senior Software Engineer at Tech Solutions Inc. (Jan 2020 - Present)
+                        - Led a team of 5 developers in the creation of a new client-facing analytics dashboard, resulting in a 25% increase in user engagement.
+                        - Optimized application performance, reducing page load times by 40% and server costs by 15%.
+                        - Mentored junior engineers, improving team productivity and code quality.`;
+                        break;
+                    case 'projects':
+                        prompt = basePrompt + `Create 2 detailed project descriptions relevant to a ${jobTitle}.
+                        
+                        IMPORTANT: Format EACH entry EXACTLY as follows, with a blank line separating entries:
+                        Project Name (Year or Date Range)
+                        - Brief description of the project and its purpose.
+                        - Technologies used (e.g., React, Node.js, Python, Figma).
+                        - Your specific role and key contributions, highlighting technical challenges and solutions.
+
+                        Example:
+                        AI-Powered Resume Builder (2023)
+                        - Developed a web application for generating professional resumes using AI.
+                        - Tech Stack: JavaScript, HTML/CSS, Gemini API, jsPDF.
+                        - Implemented the front-end interface and integrated the Gemini API for content generation, resulting in a 50% reduction in time for users to create a resume.`;
+                        break;
+                    case 'education':
+                        prompt = basePrompt + `Generate 1-2 education entries.
+                        
+                        IMPORTANT: Format EACH entry EXACTLY as follows, with a blank line separating entries:
+                        Degree Name, University/Institution Name (Start Year - End Year)
+                        - Optional: Mention any honors, relevant coursework, or academic achievements.
+
+                        Example:
+                        Bachelor of Science in Computer Science, State University (2016 - 2020)
+                        - Graduated Magna Cum Laude with a 3.9 GPA.
+                        - Relevant Coursework: Data Structures, Algorithms, Web Development, Artificial Intelligence.`;
+                        break;
+                    case 'skills':
+                        prompt = basePrompt + `List 10-15 key skills for a ${jobTitle}.
+                        
+                        IMPORTANT: Output a single line of comma-separated values. Do not use categories or bullet points.
+                        
+                        Example:
+                        JavaScript, React, Node.js, Python, SQL, REST APIs, Agile Methodologies, Git, Docker, UI/UX Design, Problem Solving`;
+                        break;
+                    case 'achievements':
+                        prompt = basePrompt + `List 3-5 significant professional achievements for a ${jobTitle}. Focus on quantifiable results.
+                        
+                        IMPORTANT: Format EACH achievement on a new line, starting with a title or context. Use a blank line to separate entries.
+                        
+                        Example:
+                        Innovator of the Year Award (2021)
+                        - Recognized for developing a new internal tool that increased department efficiency by 30%.
+                        
+                        Published Whitepaper on AI Ethics (2022)
+                        - Authored a widely-cited paper on the ethical implications of AI in hiring.`;
+                        break;
+                    case 'certifications':
+                        prompt = basePrompt + `List 2-3 relevant professional certifications for a ${jobTitle}.
+                        
+                        IMPORTANT: Format EACH certification on a new line. Use a blank line to separate entries.
+                        
+                        Example:
+                        Certified Professional in Human Resources (PHR) - HRCI (Issued 2019)
+
+                        Google Cloud Certified - Professional Cloud Architect (Issued 2022)`;
+                        break;
+                    case 'languages':
+                        prompt = basePrompt + `List 2-3 languages and their proficiency levels.
+                        
+                        IMPORTANT: Format as "Language - Proficiency Level", each on a new line. Use a blank line to separate entries.
+                        
+                        Example:
+                        English - Native
+
+                        Spanish - Professional Proficiency`;
+                        break;
+                    case 'references':
+                        prompt = `Generate a placeholder statement for references. For example: "References available upon request."`;
+                        break;
+                    default:
+                        prompt = `Generate content for the ${sectionName} section of a resume for a ${jobTitle}.`;
+                }
+                
+                try {
+                    const generatedContent = await generateWithGemini(prompt);
+                    // For skills, AI might return a list with newlines. Convert to comma-separated.
+                    if (sectionName === 'skills') {
+                        inputs[sectionName].value = generatedContent.replace(/\n/g, ', ').replace(/, ,/g, ',');
+                    } else {
+                        inputs[sectionName].value = generatedContent;
+                    }
+                    updatePreview();
+                } catch (error) {
+                    alert(error.message);
+                } finally {
+                    // Hide loading indicator
+                    if (aiGeneratingIndicators[sectionName]) {
+                        aiGeneratingIndicators[sectionName].style.display = 'none';
+                    }
+                }
+                
+                updateAISuggestions(sectionName);
+            }
+
+            function changeStyle() {
+                appContainer.classList.remove('preview-mode');
+                document.querySelector('.nav-btn[data-section="style"]').click();
+            }
+
+            // Initialize event listeners
+            navButtons.forEach(btn => btn.addEventListener('click', handleNavClick));
+            previewCvBtn.addEventListener('click', () => { updatePreview(); appContainer.classList.add('preview-mode'); });
+            backToEditorBtn.addEventListener('click', () => appContainer.classList.remove('preview-mode'));
+            exportBtn.addEventListener('click', exportCV);
+            addSectionBtn.addEventListener('click', openAddSectionModal);
+            closeModalBtn.addEventListener('click', () => addSectionModal.classList.remove('active'));
+            styleOptions.forEach(opt => {
+                opt.addEventListener('click', () => { 
+                    styleOptions.forEach(o => o.classList.remove('active')); 
+                    opt.classList.add('active'); 
+                    updatePreview();
+                });
+            });
+            
+            // Payment event listeners
+            paymentBtn.addEventListener('click', initiatePayment);
+            closePaymentModalBtn.addEventListener('click', () => paymentModal.classList.remove('active'));
+            paymentPhoneInput.addEventListener("input", function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (!value.startsWith('265')) {
+                    value = '265' + value;
+                }
+                e.target.value = value.substring(0, 12);
+            });
+            
+            document.querySelectorAll('.btn-delete-section').forEach(btn => btn.addEventListener('click', handleSectionDelete));
+            document.querySelectorAll('.btn-edit-section').forEach(btn => btn.addEventListener('click', handleSectionEdit));
+            document.querySelectorAll('.btn-ai-section').forEach(btn => btn.addEventListener('click', (e) => generateSectionWithAI(e.currentTarget.dataset.sectionName)));
+            
+            // Initialize with default values and suggestions
+            Object.keys(inputs).forEach(key => {
+                if (inputs[key]) {
+                    inputs[key].addEventListener('input', updatePreview);
+                }
+            });
+            
+            // Set up initial AI suggestions
+            updateAISuggestions('basic');
+            updatePreview();
+        });
+    </script>
+</body>
+</html>

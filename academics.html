@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academics - Royal African College</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f9f9f9;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: #1a3a5f;
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo img {
+            height: 50px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 25px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        nav ul li a:hover {
+            color: #f4c150;
+        }
+        
+        /* Premium CV Button */
+        .cv-button {
+            background: linear-gradient(135deg, #f4c150 0%, #e6b144 100%);
+            color: #1a3a5f;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(244, 193, 80, 0.3);
+            margin-left: 15px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .cv-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(244, 193, 80, 0.4);
+            color: #1a3a5f;
+        }
+        
+        .cv-button i {
+            margin-right: 8px;
+            font-size: 1.1em;
+        }
+        
+        /* Main Content Styles */
+        main {
+            padding: 40px 0;
+        }
+        
+        .academics-intro {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .academics-intro h1 {
+            color: #1a3a5f;
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+        }
+        
+        .academics-intro p {
+            font-size: 1.1rem;
+            color: #555;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* AI Course Recommendation Section */
+        .ai-course-recommendation {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .ai-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .ai-icon {
+            background: #1a3a5f;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+        
+        .ai-icon i {
+            font-size: 24px;
+        }
+        
+        .ai-content h2 {
+            color: #1a3a5f;
+            margin-bottom: 10px;
+        }
+        
+        /* Courses Grid */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .course-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 4px solid #1a3a5f;
+        }
+        
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .course-content {
+            padding: 20px;
+        }
+        
+        .course-content h3 {
+            color: #1a3a5f;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .course-content p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+        
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #777;
+        }
+        
+        .course-meta span {
+            display: flex;
+            align-items: center;
+        }
+        
+        .course-meta i {
+            margin-right: 5px;
+        }
+        
+        /* WhatsApp Section */
+        .whatsapp-section {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #1a3a5f 0%, #2c5282 100%);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 40px;
+        }
+        
+        .whatsapp-section h2 {
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .whatsapp-section p {
+            margin-bottom: 25px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .whatsapp-btn {
+            background: #25D366;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .whatsapp-btn:hover {
+            background: #128C7E;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .whatsapp-btn i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        /* CV Builder Promo Section */
+        .cv-builder-promo {
+            display: flex;
+            align-items: center;
+            background: linear-gradient(to right, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .cv-promo-content {
+            flex: 1;
+            padding: 40px;
+        }
+        
+        .cv-promo-content h2 {
+            color: #1a3a5f;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .cv-promo-content p {
+            color: #555;
+            margin-bottom: 20px;
+        }
+        
+        .cv-features {
+            list-style: none;
+            margin-bottom: 25px;
+        }
+        
+        .cv-features li {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .cv-features i {
+            color: #f4c150;
+            margin-right: 10px;
+        }
+        
+        .cv-promo-image {
+            flex: 1;
+            background: #1a3a5f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            color: white;
+            font-size: 5rem;
+        }
+        
+        /* Footer Styles */
+        footer {
+            background: #1a3a5f;
+            color: white;
+            padding: 40px 0 20px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            color: #f4c150;
+        }
+        
+        .footer-section p, .footer-section a {
+            color: #ccc;
+            margin-bottom: 10px;
+            display: block;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-section a:hover {
+            color: #f4c150;
+        }
+        
+        .contact-info strong {
+            color: #f4c150;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #2c5282;
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .cv-builder-promo {
+                flex-direction: column;
+            }
+            
+            .cv-promo-image {
+                order: -1;
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+            }
+            
+            nav ul {
+                margin-top: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 5px 10px;
+            }
+            
+            .ai-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .ai-icon {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-container">
+            <a href="index.html" class="logo"><img src="logo.png" alt="Royal African College Logo"></a>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="admissions.html">Admissions</a></li>
+                    <li><a href="academics.html">Academics</a></li>
+                    <li><a href="portal.html">Student Portal</a></li>
+                    <li><a href="cv.html" class="cv-button"><i class="fas fa-star"></i> Premium CV Maker</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="academics-intro">
+                <h1>Academic Programs</h1>
+                <p>Royal African College offers a diverse range of 100% online programs designed to empower students across Africa with flexible, accessible, and high-quality education.</p>
+            </section>
+            
+            <!-- New CV Builder Promo Section -->
+            <section class="cv-builder-promo">
+                <div class="cv-promo-content">
+                    <h2>Create a Professional CV That Stands Out</h2>
+                    <p>Our Premium CV Maker helps you create a powerful, ATS-friendly resume that highlights your skills and achievements effectively.</p>
+                    
+                    <ul class="cv-features">
+                        <li><i class="fas fa-check-circle"></i> Professionally designed templates</li>
+                        <li><i class="fas fa-check-circle"></i> ATS-friendly formatting</li>
+                        <li><i class="fas fa-check-circle"></i> Expert content suggestions</li>
+                        <li><i class="fas fa-check-circle"></i> Easy customization options</li>
+                        <li><i class="fas fa-check-circle"></i> Download in multiple formats</li>
+                    </ul>
+                    
+                    <a href="cv.html" class="cv-button"><i class="fas fa-magic"></i> Create Your Premium CV Now</a>
+                </div>
+                
+                <div class="cv-promo-image">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+            </section>
+
+            <section class="ai-course-recommendation">
+                <div class="ai-header">
+                    <div class="ai-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="ai-content">
+                        <h2>AI-Powered Course Recommendations</h2>
+                        <p>Our intelligent system has analyzed thousands of career paths to recommend these programs based on market demand in Africa. Here are 20 programs that align with emerging opportunities:</p>
+                    </div>
+                </div>
+
+                <div class="courses-grid">
+                    <!-- Course 1 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Business Administration</h3>
+                            <p>Develop leadership skills and business acumen for management positions.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 3 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Bachelor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 2 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Computer Science</h3>
+                            <p>Master programming, algorithms, and software development.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 4 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Bachelor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 3 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Public Health</h3>
+                            <p>Learn to improve community health outcomes and disease prevention.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 3 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Bachelor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 4 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Renewable Energy Engineering</h3>
+                            <p>Specialize in solar, wind, and sustainable energy solutions.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 4 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Bachelor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 5 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Agricultural Science</h3>
+                            <p>Modern techniques for sustainable agriculture and food security.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 3 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Bachelor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 6 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Finance & Investment</h3>
+                            <p>Master financial analysis, investment strategies, and risk management.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 3 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Bachelor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 7 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Data Science</h3>
+                            <p>Extract insights from data to drive business and social decisions.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 18 Months</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Masters</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 8 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Education Technology</h3>
+                            <p>Innovative approaches to teaching and learning in digital environments.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 2 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Masters</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 9 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Environmental Management</h3>
+                            <p>Strategies for sustainable development and conservation.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 3 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Bachelor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 10 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Digital Marketing</h3>
+                            <p>Master online marketing strategies for the digital age.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 1 Year</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Diploma</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 11 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Cybersecurity</h3>
+                            <p>Protect digital assets and infrastructure from cyber threats.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 2 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Masters</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 12 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>International Relations</h3>
+                            <p>Understand global politics, diplomacy, and international organizations.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 3 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Bachelor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 13 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Artificial Intelligence</h3>
+                            <p>Develop intelligent systems and machine learning applications.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 2 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Masters</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 14 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Hospitality Management</h3>
+                            <p>Leadership in tourism, hotels, and service industries.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 3 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Bachelor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 15 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Public Policy</h3>
+                            <p>Design and implement effective government programs.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 2 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Masters</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 16 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>E-Commerce Management</h3>
+                            <p>Strategies for building and managing online businesses.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 1 Year</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Certificate</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 17 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Urban Planning</h3>
+                            <p>Design sustainable cities and communities for the future.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 4 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Bachelor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 18 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Telecommunications</h3>
+                            <p>Networks, systems, and infrastructure for digital communication.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 3 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Bachelor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 19 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Human Resource Management</h3>
+                            <p>Develop talent and create effective workplace environments.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 2 Years</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Masters</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course 20 -->
+                    <div class="course-card">
+                        <div class="course-content">
+                            <h3>Entrepreneurship</h3>
+                            <p>Launch and grow successful business ventures.</p>
+                            <div class="course-meta">
+                                <span class="course-duration"><i class="far fa-clock"></i> 1 Year</span>
+                                <span class="course-level"><i class="fas fa-graduation-cap"></i> Diploma</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="whatsapp-section">
+                <h2>Need More Information?</h2>
+                <p>Our academic advisors are ready to help you choose the perfect program for your career goals. Contact us on WhatsApp for personalized guidance.</p>
+                <a href="https://wa.me/265996982449" class="whatsapp-btn">
+                    <i class="fab fa-whatsapp"></i> Chat on WhatsApp: +265 996 982 449
+                </a>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Royal African College</h3>
+                    <p>Providing accessible, high-quality education to empower students across Africa to achieve their academic and professional dreams.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Contact Information</h3>
+                    <div class="contact-info">
+                        <p><strong>Email:</strong> <a href="mailto:info@royalafricancollege.org">info@royalafricancollege.org</a></p>
+                        <p><strong>Malawi:</strong> +265 996 982 449</p>
+                        <p><strong>Kenya:</strong> +254 700 000 000</p>
+                        <p><strong>UK:</strong> +44 20 0000 0000</p>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <p><a href="index.html">Home</a></p>
+                    <p><a href="about.html">About Us</a></p>
+                    <p><a href="admissions.html">Admissions</a></p>
+                    <p><a href="academics.html">Academics</a></p>
+                    <p><a href="cv.html">Premium CV Maker</a></p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Royal African College. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Simple animation for the CV button
+        document.addEventListener('DOMContentLoaded', function() {
+            const cvButton = document.querySelector('.cv-button');
+            
+            if (cvButton) {
+                cvButton.addEventListener('mouseover', function() {
+                    this.style.transform = 'translateY(-3px)';
+                    this.style.boxShadow = '0 6px 20px rgba(244, 193, 80, 0.4)';
+                });
+                
+                cvButton.addEventListener('mouseout', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = '0 4px 15px rgba(244, 193, 80, 0.3)';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

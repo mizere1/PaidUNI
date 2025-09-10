@@ -1,0 +1,2777 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Royal African College — Smart Learning Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<!-- Add Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- Add jsPDF for PDF generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{ 
+    --bg:#f7f9fc; 
+    --card:#ffffff; 
+    --accent:#0066ff; 
+    --accent-2:#00b4ff; 
+    --text:#1d2c3d; 
+    --muted:#5a6f87; 
+    --border:#e6eef7; 
+    --ok:#28a745; 
+    --danger:#dc3545;
+    --warning:#ffc107;
+    --info:#17a2b8;
+    --dark-bg:#1a2236;
+    --dark-card:#243049;
+    --dark-text:#e9ecef;
+    --dark-muted:#8f9bb3;
+    --dark-border:#343a40;
+    --radius: 12px;
+    --shadow: 0 10px 30px rgba(17,24,39,0.07);
+    --transition: all 0.3s ease;
+  }
+  
+  /* Dark mode support */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: var(--dark-bg);
+      --card: var(--dark-card);
+      --text: var(--dark-text);
+      --muted: var(--dark-muted);
+      --border: var(--dark-border);
+      --shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+  }
+  
+  .dark-mode {
+    --bg: var(--dark-bg);
+    --card: var(--dark-card);
+    --text: var(--dark-text);
+    --muted: var(--dark-muted);
+    --border: var(--dark-border);
+    --shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%}
+  body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial; background:var(--bg); color:var(--text); margin:0; padding:28px; transition: var(--transition); line-height:1.6;}
+  .container{max-width:1200px;margin:0 auto}
+  
+  /* Header Styles */
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px; padding-bottom:20px; border-bottom:1px solid var(--border);}
+  .logo-container {display:flex; align-items:center; gap:15px;}
+  .logo {width: 60px; height: 60px; display:flex; align-items:center; justify-content:center; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius:12px; color:white; font-weight:bold; font-size:24px;}
+  .header-text h1{font-size:28px; margin:0; line-height:1.2;}
+  .sub{color:var(--muted);font-size:14px;margin-top:6px; font-weight:500;}
+  
+  /* Section Styles */
+  .section{background:var(--card);border-radius:var(--radius);padding:24px;margin-bottom:24px;box-shadow:var(--shadow); transition: var(--transition);}
+  label{display:block;color:var(--muted);font-weight:600;margin-bottom:10px; font-size:14px;}
+  input,select,textarea{width:100%;padding:12px 16px;border-radius:var(--radius);border:1px solid var(--border);font-size:15px; background:var(--card); color:var(--text); transition: var(--transition);}
+  input:focus, select:focus, textarea:focus {outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,102,255,0.1);}
+  .grid{display:grid;grid-template-columns:1fr 360px;gap:24px}
+  
+  /* Button Styles */
+  .btn{background:linear-gradient(45deg,var(--accent),var(--accent-2));color:#fff;padding:12px 20px;border-radius:var(--radius);border:0;font-weight:600;cursor:pointer;transition: var(--transition); display:inline-flex; align-items:center; justify-content:center; gap:8px;}
+  .btn:hover {opacity: 0.9; transform: translateY(-2px);}
+  .btn:active {transform: translateY(0);}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+  .btn.ghost:hover {background:var(--bg);}
+  .btn.secondary{background:#475569}
+  .btn.small{padding:10px 14px;font-size:13px}
+  .btn:disabled{opacity:0.55;cursor:not-allowed}
+  
+  /* Tag Styles */
+  .tag{display:inline-flex;padding:6px 12px;border-radius:999px;background:#eaf6ff;color:var(--accent);font-weight:600; font-size:12px; align-items:center; gap:4px;}
+  
+  /* Mastery List */
+  .mastery-list{max-height:360px;overflow:auto;border-radius:var(--radius);border:1px solid var(--border);padding:12px;background:var(--card); transition: var(--transition);}
+  .card{background:var(--bg);padding:18px;border-radius:var(--radius);border:1px solid var(--border); transition: var(--transition);}
+  .read-grid{display:grid;grid-template-columns:1fr;gap:12px}
+  .read-card{padding:14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--card); transition: var(--transition);}
+  .small{font-size:13px;color:var(--muted)}
+  .progress{height:16px;background:#eef2ff;border-radius:999px;overflow:hidden; margin:8px 0;}
+  .progress-inner{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0; transition: width 0.5s ease-in-out; border-radius:999px;}
+  .interactive-reply{width:100%;min-height:100px;padding:14px;border-radius:var(--radius);border:1px solid var(--border);font-size:15px; background:var(--card); color:var(--text); transition: var(--transition); resize:vertical;}
+  .interactive-feedback-box{margin-top:16px;padding:16px;border-radius:var(--radius);background:var(--bg);border:1px solid var(--border); transition: var(--transition);}
+  .hidden{display:none}
+  .controls{display:flex;gap:10px;align-items:center; flex-wrap:wrap;}
+  .meta{font-size:13px;color:var(--muted);margin-top:10px; line-height:1.5;}
+  
+  /* Modal Styles */
+  .exam-modal, .wiki-modal, .help-modal{position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(10,20,30,0.6);display:none;align-items:center;justify-content:center;z-index:1000; padding:20px;}
+  .exam-body, .wiki-body, .help-body{background:var(--card);padding:24px;border-radius:var(--radius);width:95%;max-width:900px;max-height:90vh;overflow:auto; transition: var(--transition); position:relative;}
+  .toast{position:fixed;right:20px;bottom:20px;background:#111827;color:#fff;padding:12px 18px;border-radius:var(--radius);box-shadow:0 6px 20px rgba(0,0,0,0.2);display:none; z-index:1100;}
+
+  /* Lesson Content */
+  .lesson-content {
+    font-size: 16px;
+    line-height: 1.7;
+    padding-top: 0.5rem;
+    color: var(--text);
+  }
+
+  .lesson-content p {
+      margin-bottom: 1rem;
+  }
+  
+  .lesson-content strong {
+    color: var(--accent);
+  }
+
+  #explanationHTML > .lesson-content:first-child {
+    padding-top: 0;
+  }
+  
+  /* New UI Components */
+  .notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--danger);
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .nav-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+    gap: 4px;
+  }
+  
+  .nav-tab {
+    padding: 12px 16px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: var(--transition);
+    border-radius: 4px 4px 0 0;
+  }
+  
+  .nav-tab.active {
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+    background: rgba(0,102,255,0.05);
+  }
+  
+  .nav-tab:hover:not(.active) {
+    background: var(--bg);
+    color: var(--text);
+  }
+  
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  
+  .stat-card {
+    background: var(--card);
+    padding: 20px;
+    border-radius: var(--radius);
+    text-align: center;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+  }
+  
+  .stat-card:hover {
+    transform: translateY(-5px);
+  }
+  
+  .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 10px 0;
+    color: var(--accent);
+  }
+  
+  .stat-label {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  
+  .notes-section {
+    margin-top: 20px;
+  }
+  
+  .notes-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    margin-bottom: 12px;
+    font-family: inherit;
+  }
+  
+  .saved-note {
+    background: var(--bg);
+    padding: 16px;
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    border-left: 4px solid var(--accent);
+    transition: var(--transition);
+  }
+  
+  .saved-note:hover {
+    transform: translateX(5px);
+  }
+  
+  .note-date {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  
+  .search-box {
+    position: relative;
+    margin-bottom: 20px;
+  }
+  
+  .search-input {
+    padding-left: 40px;
+    border-radius: 50px;
+  }
+  
+  .search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+  }
+  
+  .theme-toggle {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: var(--card);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    z-index: 100;
+    transition: var(--transition);
+  }
+  
+  .theme-toggle:hover {
+    transform: scale(1.1);
+  }
+  
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background: var(--card);
+    min-width: 180px;
+    box-shadow: var(--shadow);
+    z-index: 1;
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-top: 8px;
+    border: 1px solid var(--border);
+  }
+  
+  .dropdown:hover .dropdown-content {
+    display: block;
+  }
+  
+  .dropdown-item {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+    transition: var(--transition);
+  }
+  
+  .dropdown-item:hover {
+    background: var(--bg);
+  }
+
+  .dropdown-item:last-child {
+    border-bottom: none;
+  }
+
+  /* Wikipedia Modal Styles */
+  .wiki-modal {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(10,20,30,0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  
+  .wiki-body {
+    background: var(--card);
+    padding: 24px;
+    border-radius: var(--radius);
+    width: 95%;
+    max-width: 900px;
+    max-height: 90vh;
+    overflow: auto;
+    transition: var(--transition);
+  }
+  
+  .wiki-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .wiki-content {
+    line-height: 1.6;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 10px;
+  }
+  
+  .wiki-content h2 {
+    margin-top: 20px;
+    color: var(--accent);
+  }
+  
+  .wiki-content p {
+    margin-bottom: 15px;
+  }
+  
+  .wiki-loading {
+    text-align: center;
+    padding: 30px;
+  }
+  
+  .wiki-error {
+    color: var(--danger);
+    padding: 30px;
+    text-align: center;
+  }
+  
+  .wiki-topic-link {
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 500;
+    transition: var(--transition);
+  }
+  
+  .wiki-topic-link:hover {
+    text-decoration: underline;
+  }
+  
+  /* Help Modal Styles */
+  .help-body {
+    max-width: 800px;
+  }
+  
+  .help-section {
+    margin-bottom: 30px;
+  }
+  
+  .help-section h3 {
+    margin-bottom: 15px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .help-section p {
+    margin-bottom: 15px;
+    line-height: 1.6;
+  }
+  
+  .help-feature {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: var(--bg);
+    border-radius: var(--radius);
+    border-left: 4px solid var(--accent);
+  }
+  
+  .help-feature-icon {
+    background: linear-gradient(45deg, var(--accent), var(--accent-2));
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  
+  .help-feature-content h4 {
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  
+  .help-feature-content p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 0;
+  }
+  
+  /* Steps */
+  .steps {
+    counter-reset: step;
+    margin-left: 20px;
+  }
+  
+  .step {
+    position: relative;
+    padding-left: 50px;
+    margin-bottom: 25px;
+    min-height: 40px;
+  }
+  
+  .step:before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+  }
+  
+  .step-title {
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--text);
+  }
+  
+  .step-desc {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  
+  /* Styles to clean up Wikipedia content */
+  #wikiContent .mw-editsection,
+  #wikiContent .infobox,
+  #wikiContent .navbox,
+  #wikiContent .vertical-navbox,
+  #wikiContent .metadata,
+  #wikiContent .reflist,
+  #wikiContent .references,
+  #wikiContent .ambox,
+  #wikiContent .toc,
+  #wikiContent .topicon {
+    display: none !important;
+  }
+  
+  /* Animation for loading states */
+  @keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+  }
+  
+  .loading {
+    animation: pulse 1.5s infinite;
+  }
+  
+  @keyframes slideIn {
+    from { transform: translateY(10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  
+  .animate-in {
+    animation: slideIn 0.3s ease-out;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .fade-in {
+    animation: fadeIn 0.5s ease-out;
+  }
+  
+  /* Enhanced mobile responsiveness */
+  @media (max-width:900px){
+    .grid{grid-template-columns:1fr} 
+    .mastery-list{max-height:200px}
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+  }
+  
+  @media (max-width: 768px) {
+    body { padding: 15px; }
+    header { flex-direction: column; align-items: flex-start; text-align: left; gap: 15px;}
+    .grid, #explanationCard > div { flex-direction: column; }
+    #explanationCard > div > div:last-child { width: 100% !important; }
+    .controls { flex-wrap: wrap; justify-content: center; }
+    h1 { font-size: 20px; }
+    .sub { font-size: 12px; }
+    .section, .card { padding: 15px; }
+    .btn { padding: 12px 16px; font-size: 14px; }
+    .mastery-list { max-height: 250px; }
+    .stats-grid { grid-template-columns: 1fr; }
+    .help-feature {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    body { padding: 10px; }
+    h1 { font-size: 18px; }
+    .section, .card { padding: 10px; }
+    .btn.small { padding: 8px 10px; font-size: 12px; }
+    #unitSection .controls { flex-direction: column; gap: 10px; }
+    #unitSection .controls .btn { width: 100%; }
+    .theme-toggle { bottom: 10px; left: 10px; }
+    .nav-tabs {
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container" role="main">
+  <header>
+    <div class="logo-container">
+      <div class="logo">RAC</div>
+      <div class="header-text">
+        <h1>Royal African College — Smart Learning</h1>
+        <div class="sub">Self-Paced • Competency-Based • Project-First — Enhanced Experience</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button class="btn ghost small" id="helpBtn">
+        <i class="fas fa-question-circle"></i> How to Use
+      </button>
+      <div class="dropdown">
+        <button class="btn ghost small">
+          <i class="fas fa-user-circle"></i> Menu
+        </button>
+        <div class="dropdown-content">
+          <a href="#" class="dropdown-item" id="themeToggleBtn"><i class="fas fa-moon"></i> Toggle Theme</a>
+          <div class="dropdown-item" style="padding-right: 8px;">
+            <i class="fas fa-volume-up" style="width: 16px; text-align: center;"></i>
+            <select id="voiceSelector" title="Select a voice" style="flex-grow: 1; border: none; background: transparent; color: inherit; font-family: inherit; font-size: 14px; -webkit-appearance: none; appearance: none; cursor: pointer;"></select>
+          </div>
+          <a href="#" class="dropdown-item" id="exportDataBtn"><i class="fas fa-download"></i> Export Data</a>
+          <a href="#" class="dropdown-item" id="importDataBtn"><i class="fas fa-upload"></i> Import Data</a>
+          <a href="#" class="dropdown-item" id="resetProgressBtn"><i class="fas fa-trash"></i> Reset Progress</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="section" id="setupSection" aria-labelledby="setup">
+    <div id="apiError" class="meta" role="alert" style="color:var(--danger);display:none"></div>
+    <div class="grid">
+      <div>
+        <label for="programLevel">Program Level</label>
+        <select id="programLevel" aria-label="program-level">
+          <option>Certificate</option>
+          <option>Diploma</option>
+          <option>Degree</option>
+          <option>Masters</option>
+          <option>PhD</option>
+        </select>
+
+        <label for="fieldInput">Field of Study</label>
+        <input id="fieldInput" type="text" placeholder="e.g. Computer Science, Data Science" aria-label="field-of-study" />
+
+        <label for="pacingMode">Pacing</label>
+        <select id="pacingMode">
+          <option value="traditional">Traditional (time-based)</option>
+          <option value="self-directed">Self-Directed (goal-based)</option>
+        </select>
+
+        <div style="margin-top:16px;display:flex;gap:10px; flex-wrap:wrap;">
+          <button id="startBtn" class="btn" aria-live="polite">
+            <i class="fas fa-rocket"></i> Generate Curriculum
+          </button>
+          <button id="sampleBtn" class="btn secondary">
+            <i class="fas fa-vial"></i> Load Sample
+          </button>
+          <button id="demoOfflineBtn" class="btn ghost small">
+            <i class="fas fa-laptop-code"></i> Demo / Offline Mode
+          </button>
+        </div>
+
+        <div class="meta" style="margin-top:16px;">
+          <i class="fas fa-lightbulb"></i> Tip: If the AI service is unavailable the system will use a local, deterministic generator so your learning flow remains realistic and usable.
+        </div>
+      </div>
+
+      <aside>
+        <div><strong>Mastery Map</strong></div>
+        <div id="masteryMap" class="mastery-list" aria-live="polite" style="margin-top:12px">
+          <div class="small">No program yet — generate or load sample to begin.</div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+          <button id="exportBtn" class="btn ghost small">Export</button>
+          <button id="clearBtn" class="btn ghost small">Clear</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="overviewSection" class="section hidden" aria-labelledby="overview-heading">
+    <h2 id="overview-heading" style="margin-bottom: 1.5rem;">Curriculum Overview</h2>
+    
+    <!-- New: Stats overview -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Semesters</div>
+        <div class="stat-value" id="statsSemesters">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Units</div>
+        <div class="stat-value" id="statsUnits">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Estimated Duration</div>
+        <div class="stat-value" id="statsDuration">0 weeks</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Mastery Rate</div>
+        <div class="stat-value" id="statsMastery">0%</div>
+      </div>
+    </div>
+    
+    <div class="search-box">
+      <i class="fas fa-search search-icon"></i>
+      <input type="text" class="search-input" placeholder="Search units..." id="searchUnits">
+    </div>
+    
+    <div id="overviewList" class="mastery-list" style="max-height: 500px; margin-bottom: 1.5rem;">
+      <!-- Unit list will be populated here -->
+    </div>
+    <button id="startLearningBtn" class="btn">
+      <i class="fas fa-graduation-cap"></i> Start Learning
+    </button>
+  </section>
+
+  <section id="unitSection" class="section hidden" aria-hidden="true">
+    <div style="display:flex;justify-content:space-between;align-items:center; flex-wrap:wrap; gap:15px;">
+      <div>
+        <div id="unitTitle" style="font-weight:700; font-size:18px;">Unit</div>
+        <div class="small" id="unitMeta">Level • Duration</div>
+      </div>
+      <div class="controls">
+        <div id="statusTag" class="tag" aria-live="polite">
+          <i class="fas fa-spinner fa-pulse"></i> In progress
+        </div>
+        <button id="prevLessonBtn" class="btn ghost small">
+          <i class="fas fa-arrow-left"></i> Prev
+        </button>
+        <button id="nextLessonBtn" class="btn ghost small">
+          Next <i class="fas fa-arrow-right"></i>
+        </button>
+        <button id="markMasteredBtn" class="btn">
+          <i class="fas fa-check-circle"></i> Mark Mastered & Next Unit
+        </button>
+      </div>
+    </div>
+
+    <div class="card" id="explanationCard" style="margin-top:16px">
+      <div style="display:flex;gap:20px;align-items:flex-start">
+        <div style="flex:1;min-width:0">
+          <!-- Add tabs for different content types -->
+          <div class="nav-tabs">
+            <div class="nav-tab active" data-tab="lesson">
+              <i class="fas fa-book"></i> Lesson
+            </div>
+            <div class="nav-tab" data-tab="project">
+              <i class="fas fa-project-diagram"></i> Project
+            </div>
+            <div class="nav-tab" data-tab="resources">
+              <i class="fas fa-book-open"></i> Resources
+            </div>
+            <div class="nav-tab" data-tab="notes">
+              <i class="fas fa-sticky-note"></i> My Notes
+            </div>
+          </div>
+          
+          <div id="tabContent">
+            <div id="explanationHTML">Start a program or load sample to see interactive lessons.</div>
+          </div>
+          
+          <div style="margin-top:16px;display:flex;gap:10px; flex-wrap:wrap;">
+            <button id="continueButton" class="btn small" style="display:none">
+              Continue <i class="fas fa-arrow-right"></i>
+            </button>
+            <button id="skipLessonBtn" class="btn ghost small">
+              <i class="fas fa-forward"></i> Skip Lesson
+            </button>
+            <button id="collapseBtn" class="btn ghost small">
+              <i class="fas fa-compress"></i> Collapse
+            </button>
+          </div>
+        </div>
+
+        <div style="width:320px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="small">Program Progress</div>
+            <div id="progressPct" class="small">0%</div>
+          </div>
+          <div class="progress" aria-hidden="true"><div id="progressInner" class="progress-inner"></div></div>
+
+          <div style="margin-top:16px">
+            <div class="small">Scheduled Exam</div>
+            <div id="examInfo" class="small">—</div>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button id="takeExamBtn" class="btn ghost small">
+                <i class="fas fa-pencil-alt"></i> Take Test
+              </button>
+              <button id="viewFeedbackBtn" class="btn ghost small">
+                <i class="fas fa-chart-bar"></i> View Feedback
+              </button>
+            </div>
+          </div>
+          
+          <!-- New: Time tracking -->
+          <div style="margin-top:16px">
+            <div class="small">Time Spent on This Unit</div>
+            <div id="timeTracker" class="small">00:00:00</div>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button id="startTimerBtn" class="btn ghost small">
+                <i class="fas fa-play"></i> Start
+              </button>
+              <button id="pauseTimerBtn" class="btn ghost small">
+                <i class="fas fa-pause"></i> Pause
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="projectSection" class="card hidden" aria-hidden="true" style="margin-top:16px">
+      <div style="font-weight:700; display:flex; align-items:center; gap:8px;">
+        <i class="fas fa-project-diagram"></i> Project Example
+      </div>
+      <div id="projectExample" class="small" style="margin-top:10px">—</div>
+      <div style="margin-top:12px">
+        <button id="openProjectRepo" class="btn ghost small">
+          <i class="fas fa-external-link-alt"></i> Open Project
+        </button>
+      </div>
+    </div>
+
+    <div id="readingsSection" class="card hidden" aria-hidden="true" style="margin-top:16px">
+      <div style="font-weight:700; display:flex; align-items:center; gap:8px;">
+        <i class="fas fa-book"></i> Suggested Readings
+      </div>
+      <div id="readingGrid" class="read-grid" style="margin-top:10px"></div>
+    </div>
+
+    <div id="videosSection" class="card hidden" aria-hidden="true" style="margin-top:16px">
+      <div style="font-weight:700; display:flex; align-items:center; gap:8px;">
+        <i class="fas fa-video"></i> Short Videos
+      </div>
+      <div id="videos" class="small" style="margin-top:10px">—</div>
+    </div>
+
+    <div id="homeworkSection" class="card hidden" aria-hidden="true" style="margin-top:16px">
+      <div style="font-weight:700; display:flex; align-items:center; gap:8px;">
+        <i class="fas fa-tasks"></i> Homework Assignment
+      </div>
+      <div id="homework" class="small" style="margin-top:10px; white-space: pre-wrap;">—</div>
+    </div>
+    
+    <!-- New: Notes section -->
+    <div id="notesSection" class="card hidden" style="margin-top:16px">
+      <div style="font-weight:700; display:flex; align-items:center; gap:8px;">
+        <i class="fas fa-sticky-note"></i> My Notes
+      </div>
+      <textarea class="notes-textarea" placeholder="Add your personal notes here..." id="unitNotes"></textarea>
+      <button class="btn small" id="saveNoteBtn">
+        <i class="fas fa-save"></i> Save Note
+      </button>
+      
+      <div id="savedNotes" style="margin-top:20px">
+        <!-- Saved notes will appear here -->
+      </div>
+    </div>
+  </section>
+
+  <section id="semesterCompleteSection" class="section hidden" aria-labelledby="semester-complete-heading">
+    <h2 id="semester-complete-heading" style="color:var(--ok); display:flex; align-items:center; gap:10px;">
+      <i class="fas fa-trophy"></i> Semester Exam Passed!
+    </h2>
+    <p>Congratulations on passing the exam for this semester. You may now proceed to the next semester.</p>
+    <div style="margin-top: 1.5rem; display:flex; gap:12px; flex-wrap:wrap;">
+      <button id="nextSemesterBtn" class="btn">
+        <i class="fas fa-arrow-right"></i> Proceed to Next Semester
+      </button>
+      <button id="downloadSemesterPdfBtn" class="btn secondary">
+        <i class="fas fa-download"></i> Download Results
+      </button>
+    </div>
+  </section>
+
+  <section id="programCompleteSection" class="section hidden" aria-labelledby="program-complete-heading">
+    <h2 id="program-complete-heading" style="color:var(--ok); display:flex; align-items:center; gap:10px;">
+      <i class="fas fa-graduation-cap"></i> Qualification Confirmed!
+    </h2>
+    <p>Congratulations on passing your final examination. You have successfully qualified for your program. Please contact Royal African College to arrange for your official certification.</p>
+    <div style="margin-top: 1.5rem;">
+      <button id="downloadFinalPdfBtn" class="btn secondary">
+        <i class="fas fa-download"></i> Download Certificate
+      </button>
+    </div>
+  </section>
+  
+  <section id="graduationSection" class="section hidden" aria-labelledby="graduation-heading">
+    <h2 id="graduation-heading" style="color:var(--ok); display:flex; align-items:center; gap:10px;">
+      <i class="fas fa-graduation-cap"></i> Congratulations, Graduate!
+    </h2>
+    <p>You have already completed your program and passed the final examinations. Your qualification is confirmed.</p>
+    <p>For official certification, please contact the college administration.</p>
+  </section>
+
+  <footer class="section" style="text-align:center; margin-top:40px;">
+    <div class="small">© Royal African College — enhanced demo. For production run behind secure API gateway and proper keys.</div>
+  </footer>
+</div>
+
+<!-- Exam Modal -->
+<div id="examModal" class="exam-modal" role="dialog" aria-modal="true" aria-labelledby="examTitle">
+  <div class="exam-body">
+    <div id="examLoadingOverlay" style="position:absolute; top:0; left:0; right:0; bottom:0; background:rgba(255,255,255,0.9); z-index:10; display:none; align-items:center; justify-content:center; border-radius:10px;">
+        <div class="wiki-loading"><i class="fas fa-spinner fa-spin fa-2x"></i><div style="margin-top:10px;">Grading exam...</div></div>
+    </div>
+    <div id="examHeader" style="display:flex; justify-content:space-between; align-items:center; font-weight:700; margin-bottom:15px">
+        <span id="examTitleText">Preparing exam…</span>
+        <span id="examTimer" style="font-weight:normal; font-size: 14px; background:var(--bg); padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border);">01:30:00</span>
+    </div>
+    <div id="examQuestionsContainer"></div>
+    <div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end">
+      <button id="submitExamBtn" class="btn">
+        <i class="fas fa-paper-plane"></i> Submit Exam
+      </button>
+      <button id="cancelExamBtn" class="btn ghost">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Wikipedia Modal -->
+<div id="wikiModal" class="wiki-modal" role="dialog" aria-modal="true" aria-labelledby="wikiTitle">
+  <div class="wiki-body">
+    <div class="wiki-header">
+      <h2 id="wikiTitle">Wikipedia Article</h2>
+      <button id="closeWikiBtn" class="btn ghost small"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="wikiContent" class="wiki-content">
+      <div class="wiki-loading">
+        <i class="fas fa-spinner fa-spin"></i> Loading Wikipedia article...
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Help Modal -->
+<div id="helpModal" class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="help-body">
+    <div class="wiki-header">
+      <h2 id="helpTitle">How to Use Smart Learning</h2>
+      <button id="closeHelpBtn" class="btn ghost small"><i class="fas fa-times"></i></button>
+    </div>
+    
+    <div class="help-section">
+      <h3><i class="fas fa-lightbulb"></i> Getting Started</h3>
+      <p>Welcome to the Royal African College Smart Learning Platform! This adaptive learning system uses AI to create personalized educational experiences based on your goals and progress.</p>
+      
+      <div class="steps">
+        <div class="step">
+          <div class="step-title">Select Your Program</div>
+          <div class="step-desc">Choose your education level, field of study, and preferred learning pace.</div>
+        </div>
+        <div class="step">
+          <div class="step-title">Generate Curriculum</div>
+          <div class="step-desc">Click "Generate Curriculum" to create your personalized learning path using AI.</div>
+        </div>
+        <div class="step">
+          <div class="step-title">Navigate Through Content</div>
+          <div class="step-desc">Use the tabs to switch between lessons, projects, resources, and your notes.</div>
+        </div>
+        <div class="step">
+          <div class="step-title">Track Your Progress</div>
+          <div class="step-desc">Monitor your mastery rate and time spent on each unit to stay on track.</div>
+        </div>
+        <div class="step">
+          <div class="step-title">Complete Assessments</div>
+          <div class="step-desc">Take exams to demonstrate mastery and progress to the next level.</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="help-section">
+      <h3><i class="fas fa-star"></i> Key Features</h3>
+      
+      <div class="help-feature">
+        <div class="help-feature-icon">
+          <i class="fas fa-brain"></i>
+        </div>
+        <div class="help-feature-content">
+          <h4>AI-Powered Curriculum</h4>
+          <p>Our system generates personalized learning paths based on your selected field and level.</p>
+        </div>
+      </div>
+      
+      <div class="help-feature">
+        <div class="help-feature-icon">
+          <i class="fas fa-tachometer-alt"></i>
+        </div>
+        <div class="help-feature-content">
+          <h4>Progress Tracking</h4>
+          <p>Monitor your advancement through visual progress indicators and mastery statistics.</p>
+        </div>
+      </div>
+      
+      <div class="help-feature">
+        <div class="help-feature-icon">
+          <i class="fas fa-sticky-note"></i>
+        </div>
+        <div class="help-feature-content">
+          <h4>Interactive Notes</h4>
+          <p>Save and review your personal notes for each learning unit with version history.</p>
+        </div>
+      </div>
+      
+      <div class="help-feature">
+        <div class="help-feature-icon">
+          <i class="fas fa-moon"></i>
+        </div>
+        <div class="help-feature-content">
+          <h4>Dark/Light Mode</h4>
+          <p>Switch between themes for comfortable studying at any time of day.</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="help-section">
+      <h3><i class="fas fa-question-circle"></i> Tips for Success</h3>
+      <p>To get the most out of the Smart Learning platform:</p>
+      <ul style="margin-left: 20px; margin-bottom: 20px; color: var(--muted);">
+        <li>Use the timer feature to track study sessions and maintain focus</li>
+        <li>Take advantage of the Wikipedia integration for additional research</li>
+        <li>Regularly save notes to reinforce your learning</li>
+        <li>Export your progress periodically to maintain backups</li>
+        <li>Don't skip the projects - they're designed to apply what you've learned</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Feedback Modal -->
+<div id="feedbackModal" class="exam-modal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+  <div class="exam-body">
+    <div class="wiki-header">
+      <h2 id="feedbackTitle">Exam Feedback</h2>
+      <button id="closeFeedbackBtn" class="btn ghost small"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="feedbackContent" class="wiki-content" style="max-height: 60vh;">
+      <!-- Feedback content will be dynamically inserted here -->
+    </div>
+    <div style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end;">
+        <button id="listenFeedbackBtn" class="btn ghost"><i class="fas fa-volume-up"></i> Listen to Feedback</button>
+        <button id="closeFeedbackModalBtn" class="btn">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- Theme toggle button -->
+<div class="theme-toggle" id="themeToggle">
+  <i class="fas fa-moon" id="themeIcon"></i>
+</div>
+
+<script>
+// ===== ENHANCEMENTS =====
+
+// 1. Dark/Light Theme Toggle
+function initTheme() {
+  const savedTheme = localStorage.getItem('rac_theme') || 'light';
+  if (savedTheme === 'dark') {
+    document.body.classList.add('dark-mode');
+    document.getElementById('themeIcon').className = 'fas fa-sun';
+  } else {
+    document.body.classList.remove('dark-mode');
+    document.getElementById('themeIcon').className = 'fas fa-moon';
+  }
+}
+
+function toggleTheme() {
+  if (document.body.classList.contains('dark-mode')) {
+    document.body.classList.remove('dark-mode');
+    localStorage.setItem('rac_theme', 'light');
+    document.getElementById('themeIcon').className = 'fas fa-moon';
+  } else {
+    document.body.classList.add('dark-mode');
+    localStorage.setItem('rac_theme', 'dark');
+    document.getElementById('themeIcon').className = 'fas fa-sun';
+  }
+}
+
+// 2. Time Tracking
+let timerInterval = null;
+let timerRunning = false;
+let secondsSpent = 0;
+
+function startTimer() {
+  if (timerRunning) return;
+  
+  const program = loadProgram();
+  const progress = loadProgress();
+  const unitId = program.semesters[progress.semester].units[progress.unit].id;
+  
+  // Load saved time if exists
+  if (!program.timeSpent) program.timeSpent = {};
+  if (program.timeSpent[unitId]) {
+    secondsSpent = program.timeSpent[unitId];
+  }
+  
+  timerInterval = setInterval(() => {
+    secondsSpent++;
+    updateTimerDisplay();
+  }, 1000);
+  
+  timerRunning = true;
+  document.getElementById('startTimerBtn').disabled = true;
+  document.getElementById('pauseTimerBtn').disabled = false;
+}
+
+function pauseTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  
+  // Save time to program data
+  const program = loadProgram();
+  const progress = loadProgress();
+  const unitId = program.semesters[progress.semester].units[progress.unit].id;
+  
+  if (!program.timeSpent) program.timeSpent = {};
+  program.timeSpent[unitId] = secondsSpent;
+  saveProgram(program);
+  
+  document.getElementById('startTimerBtn').disabled = false;
+  document.getElementById('pauseTimerBtn').disabled = true;
+}
+
+function updateTimerDisplay() {
+  const hours = Math.floor(secondsSpent / 3600);
+  const minutes = Math.floor((secondsSpent % 3600) / 60);
+  const seconds = secondsSpent % 60;
+  
+  document.getElementById('timeTracker').textContent = 
+    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
+// 3. Notes System
+function loadNotes() {
+  const program = loadProgram();
+  const progress = loadProgress();
+  const unitId = program.semesters[progress.semester].units[progress.unit].id;
+  
+  if (program.notes && program.notes[unitId]) {
+    document.getElementById('unitNotes').value = program.notes[unitId].text || '';
+    
+    // Display saved notes
+    const savedNotesContainer = document.getElementById('savedNotes');
+    savedNotesContainer.innerHTML = '';
+    
+    if (program.notes[unitId].history && program.notes[unitId].history.length > 0) {
+      program.notes[unitId].history.forEach(note => {
+        const noteEl = document.createElement('div');
+        noteEl.className = 'saved-note';
+        noteEl.innerHTML = `
+          <div>${note.text}</div>
+          <div class="note-date">Saved on ${new Date(note.date).toLocaleString()}</div>
+        `;
+        savedNotesContainer.appendChild(noteEl);
+      });
+    }
+  } else {
+    document.getElementById('unitNotes').value = '';
+    document.getElementById('savedNotes').innerHTML = '';
+  }
+}
+
+function saveNote() {
+  const program = loadProgram();
+  const progress = loadProgress();
+  const unitId = program.semesters[progress.semester].units[progress.unit].id;
+  const noteText = document.getElementById('unitNotes').value.trim();
+  
+  if (!noteText) return;
+  
+  if (!program.notes) program.notes = {};
+  if (!program.notes[unitId]) program.notes[unitId] = { text: '', history: [] };
+  
+  // Add current note to history if it's different from the last one
+  if (program.notes[unitId].text !== noteText) {
+    program.notes[unitId].history.unshift({
+      text: program.notes[unitId].text,
+      date: new Date().toISOString()
+    });
+    
+    // Keep only last 5 history items
+    if (program.notes[unitId].history.length > 5) {
+      program.notes[unitId].history.pop();
+    }
+  }
+  
+  program.notes[unitId].text = noteText;
+  program.notes[unitId].lastUpdated = new Date().toISOString();
+  
+  saveProgram(program);
+  loadNotes(); // Refresh the display
+  toast('Note saved successfully!');
+}
+
+// 4. Tab System for Unit View
+function initTabs() {
+  const tabs = document.querySelectorAll('.nav-tab');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      // Remove active class from all tabs
+      tabs.forEach(t => t.classList.remove('active'));
+      // Add active class to clicked tab
+      tab.classList.add('active');
+      
+      const tabName = tab.getAttribute('data-tab');
+      showTab(tabName);
+    });
+  });
+}
+
+function showTab(tabName) {
+  // Blur active element to prevent focus issues when hiding content
+  if (document.activeElement) document.activeElement.blur();
+  
+  // Hide all content sections
+  document.getElementById('explanationHTML').style.display = 'none';
+  document.getElementById('projectSection').style.display = 'none';
+  document.getElementById('readingsSection').style.display = 'none';
+  document.getElementById('videosSection').style.display = 'none';
+  document.getElementById('homeworkSection').style.display = 'none';
+  document.getElementById('notesSection').style.display = 'none';
+  
+  // Show the selected tab content
+  switch(tabName) {
+    case 'lesson':
+      document.getElementById('explanationHTML').style.display = 'block';
+      break;
+    case 'project':
+      document.getElementById('projectSection').style.display = 'block';
+      break;
+    case 'resources':
+      document.getElementById('readingsSection').style.display = 'block';
+      document.getElementById('videosSection').style.display = 'block';
+      document.getElementById('homeworkSection').style.display = 'block';
+      break;
+    case 'notes':
+      document.getElementById('notesSection').style.display = 'block';
+      loadNotes();
+      break;
+  }
+}
+
+// 5. Search functionality for curriculum overview
+function initSearch() {
+  const searchInput = document.getElementById('searchUnits');
+  searchInput.addEventListener('input', () => {
+    const searchTerm = searchInput.value.toLowerCase();
+    const items = document.querySelectorAll('#overviewList > div');
+    
+    items.forEach(item => {
+      const text = item.textContent.toLowerCase();
+      if (text.includes(searchTerm)) {
+        item.style.display = 'block';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  });
+}
+
+// 6. Enhanced curriculum stats
+function updateCurriculumStats() {
+  const program = loadProgram();
+  if (!program || !program.semesters) return;
+  
+  let totalUnits = 0;
+  let completedUnits = 0;
+  let totalWeeks = 0;
+  
+  program.semesters.forEach(semester => {
+    totalUnits += semester.units.length;
+    semester.units.forEach(unit => {
+      if (program.mastery && program.mastery[unit.id]) {
+        completedUnits++;
+      }
+      
+      // Extract estimated time (crude estimation)
+      if (unit.estimatedTime) {
+        const timeMatch = unit.estimatedTime.match(/(\d+)\s*week/);
+        if (timeMatch && timeMatch[1]) {
+          totalWeeks += parseInt(timeMatch[1]);
+        } else {
+          totalWeeks += 2; // Default to 2 weeks if not specified
+        }
+      } else {
+        totalWeeks += 2; // Default to 2 weeks if not specified
+      }
+    });
+  });
+  
+  const masteryRate = totalUnits > 0 ? Math.round((completedUnits / totalUnits) * 100) : 0;
+  
+  document.getElementById('statsSemesters').textContent = program.semesters.length;
+  document.getElementById('statsUnits').textContent = totalUnits;
+  document.getElementById('statsDuration').textContent = `${totalWeeks} weeks`;
+  document.getElementById('statsMastery').textContent = `${masteryRate}%`;
+}
+
+// 7. Enhanced export/import functionality
+function exportAllData() {
+  const program = loadProgram();
+  const progress = loadProgress();
+  
+  const exportData = {
+    program: program,
+    progress: progress,
+    exportedAt: new Date().toISOString(),
+    version: '1.3-enhanced'
+  };
+  
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rac_learning_data_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+}
+
+function importAllData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      
+      if (data.program) save(STORAGE_KEY, data.program);
+      if (data.progress) save(PROGRESS_KEY, data.progress);
+      
+      location.reload();
+      toast('Data imported successfully!');
+    } catch (error) {
+      console.error('Error importing data:', error);
+      toast('Failed to import data. File may be invalid.', 5000);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// 8. Reset progress with confirmation
+function resetProgress() {
+  if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+    remove(STORAGE_KEY);
+    remove(PROGRESS_KEY);
+    location.reload();
+    toast('All progress has been reset.');
+  }
+}
+
+// 9. Wikipedia Integration
+async function fetchWikipediaArticle(topic) {
+  const modal = document.getElementById('wikiModal');
+  const content = document.getElementById('wikiContent');
+  const title = document.getElementById('wikiTitle');
+  
+  modal.style.display = 'flex';
+  title.textContent = `Searching for: ${topic}`;
+  content.innerHTML = '<div class="wiki-loading"><i class="fas fa-spinner fa-spin"></i> Finding best match on Wikipedia...</div>';
+
+  try {
+    // Step 1: Search for the topic to get the correct article title
+    const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(topic)}&format=json&origin=*`;
+    const searchResponse = await fetch(searchUrl);
+    if (!searchResponse.ok) throw new Error(`Wikipedia search failed: ${searchResponse.status}`);
+    const searchData = await searchResponse.json();
+
+    if (!searchData.query.search || searchData.query.search.length === 0) {
+      throw new Error(`No results found for "${topic}"`);
+    }
+
+    const articleTitle = searchData.query.search[0].title;
+    title.textContent = `Loading: ${articleTitle}`;
+    content.innerHTML = '<div class="wiki-loading"><i class="fas fa-spinner fa-spin"></i> Loading Wikipedia article...</div>';
+
+    // Step 2: Fetch the full article content using the Parse API
+    const parseUrl = `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(articleTitle)}&format=json&origin=*&prop=text`;
+    const parseResponse = await fetch(parseUrl);
+    if (!parseResponse.ok) throw new Error(`HTTP error! status: ${parseResponse.status}`);
+    const parseData = await parseResponse.json();
+
+    if (!parseData.parse || !parseData.parse.text || !parseData.parse.text['*']) {
+        throw new Error('Failed to parse Wikipedia article content.');
+    }
+
+    title.textContent = parseData.parse.title;
+    let articleHtml = parseData.parse.text['*'];
+
+    // Make relative links absolute and open them in a new tab
+    articleHtml = articleHtml.replace(/href="\/wiki\//g, 'target="_blank" rel="noopener noreferrer" href="https://en.wikipedia.org/wiki/');
+    
+    content.innerHTML = articleHtml;
+  } catch (error) {
+    console.error('Error fetching Wikipedia article:', error);
+    title.textContent = 'Error';
+    content.innerHTML = `
+      <div class="wiki-error">
+        <p>Could not load Wikipedia article.</p>
+        <p class="small" style="margin-top:8px;">${error.message}</p>
+      </div>
+    `;
+  }
+}
+
+function initWikipediaModal() {
+  const modal = document.getElementById('wikiModal');
+  const closeBtn = document.getElementById('closeWikiBtn');
+  
+  // Close modal when clicking the close button
+  closeBtn.addEventListener('click', () => {
+    modal.style.display = 'none';
+  });
+  
+  // Close modal when clicking outside the content
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.style.display = 'none';
+    }
+  });
+}
+
+// 10. Help Modal
+function initHelpModal() {
+  const modal = document.getElementById('helpModal');
+  const closeBtn = document.getElementById('closeHelpBtn');
+  const helpBtn = document.getElementById('helpBtn');
+  
+  // Open modal when clicking help button
+  helpBtn.addEventListener('click', () => {
+    modal.style.display = 'flex';
+  });
+  
+  // Close modal when clicking the close button
+  closeBtn.addEventListener('click', () => {
+    modal.style.display = 'none';
+  });
+  
+  // Close modal when clicking outside the content
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.style.display = 'none';
+    }
+  });
+}
+
+// 11. Feedback Modal
+function initFeedbackModal() {
+    const modal = document.getElementById('feedbackModal');
+    const closeBtn1 = document.getElementById('closeFeedbackBtn');
+    const closeBtn2 = document.getElementById('closeFeedbackModalBtn');
+
+    const closeModal = () => {
+        modal.style.display = 'none';
+        stopSpeech(); // Stop speech when modal is closed
+    };
+
+    closeBtn1.addEventListener('click', closeModal);
+    closeBtn2.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+}
+
+// ===== INITIALIZATION =====
+document.addEventListener('DOMContentLoaded', function() {
+  // Initialize theme
+  initTheme();
+  
+  // Add event listeners for new features
+  document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+  document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+  document.getElementById('startTimerBtn').addEventListener('click', startTimer);
+  document.getElementById('pauseTimerBtn').addEventListener('click', pauseTimer);
+  document.getElementById('saveNoteBtn').addEventListener('click', saveNote);
+  document.getElementById('exportDataBtn').addEventListener('click', exportAllData);
+  document.getElementById('resetProgressBtn').addEventListener('click', resetProgress);
+  
+  // Set up file input for import
+  const importInput = document.createElement('input');
+  importInput.type = 'file';
+  importInput.accept = '.json';
+  importInput.style.display = 'none';
+  importInput.id = 'importFileInput';
+  document.body.appendChild(importInput);
+  
+  importInput.addEventListener('change', importAllData);
+  document.getElementById('importDataBtn').addEventListener('click', () => {
+    importInput.click();
+  });
+  
+  // Initialize Wikipedia modal
+  initWikipediaModal();
+  
+  // Initialize Help modal
+  initHelpModal();
+  
+  // Initialize Feedback modal
+  initFeedbackModal();
+  
+  // Initialize Voice Selection
+  const voiceSelector = document.getElementById('voiceSelector');
+  populateVoiceList();
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = populateVoiceList;
+  }
+  voiceSelector.addEventListener('change', () => {
+    const selectedOption = voiceSelector.selectedOptions[0];
+    localStorage.setItem('rac_tts_voice', selectedOption.getAttribute('data-name'));
+  });
+
+  // Initialize with existing program if any
+  const program = loadProgram();
+  if (program && program.semesters && program.semesters.length > 0) {
+    document.getElementById('setupSection').style.display = 'none';
+    renderUnit();
+    updateMasteryUI();
+    updateCurriculumStats();
+  }
+});
+
+// Keep all original functionality from the provided code
+/* -------------------------
+   Configuration & keys (move these to secure server in production)
+   -------------------------*/
+const GEMINI_API_KEYS = [
+  "AIzaSyBy93HTPV7fk-XCUmukQJsWTxHcvYDWEeQ", // Primary
+  "AIzaSyCD0aLp0KJdBYcAE33AsC3fJUYjjzgWMhY"  // Alternate
+];
+let currentApiKeyIndex = 0;
+const YOUTUBE_API_KEYS = [
+    "AIzaSyA0SxBg-UrxkRroy3lre6bziHFwFOAs3tI", // Primary
+    "AIzaSyCLwnB7ZXls_ZFzsPKLvIIPJhU60PdmkaY"  // Alternate
+];
+let currentYoutubeKeyIndex = 0;
+const STORAGE_KEY = 'rac_program_v1.3';
+const PROGRESS_KEY = 'rac_progress_v1.3';
+let currentExamContext = null;
+let examTimerInterval = null;
+
+/* -------------------------
+   Storage helpers
+   -------------------------*/
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+function load(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
+function remove(key){localStorage.removeItem(key)}
+function saveProgress(p){ save(PROGRESS_KEY, p) }
+function loadProgress(){ return load(PROGRESS_KEY) ?? { semester: 0, unit: 0 } }
+
+
+/* -------------------------
+   Toast helper
+   -------------------------*/
+function toast(msg, timeout=3000){ const t=document.getElementById('toast'); t.innerText=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',timeout); }
+
+/* -------------------------
+   Text-to-Speech helpers
+   -------------------------*/
+function speakText(element) {
+  if (!element || !element.textContent) return;
+  
+  window.speechSynthesis.cancel();
+
+  const originalHtml = element.innerHTML;
+  const textToSpeak = element.textContent;
+  
+  const utterance = new SpeechSynthesisUtterance(textToSpeak);
+
+  const selectedVoiceName = localStorage.getItem('rac_tts_voice');
+  if (selectedVoiceName) {
+    const selectedVoice = window.speechSynthesis.getVoices().find(voice => voice.name === selectedVoiceName);
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+    }
+  }
+
+  utterance.onboundary = (event) => {
+    if (event.name === 'word') {
+      const from = event.charIndex;
+      // Find the end of the word. It's the next space or the end of the string.
+      let to = textToSpeak.indexOf(' ', from);
+      if (to === -1) {
+        to = textToSpeak.length;
+      }
+      
+      // To avoid breaking HTML, we work with the plain text and reconstruct.
+      // This is a simplification; complex inner HTML will be lost during speech.
+      element.innerHTML = textToSpeak.substring(0, from) +
+                          '<mark>' + textToSpeak.substring(from, to) + '</mark>' +
+                          textToSpeak.substring(to);
+    }
+  };
+
+  const restoreOriginal = () => {
+    element.innerHTML = originalHtml;
+  };
+  
+  utterance.onend = restoreOriginal;
+  utterance.onerror = restoreOriginal;
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function stopSpeech() {
+  window.speechSynthesis.cancel();
+}
+
+/* -------------------------
+   Voice Selection Logic
+   -------------------------*/
+let voices = [];
+function populateVoiceList() {
+  const voiceSelector = document.getElementById('voiceSelector');
+  // Guard against running before the element exists
+  if (!voiceSelector) return;
+  
+  voices = window.speechSynthesis.getVoices();
+  const savedVoiceName = localStorage.getItem('rac_tts_voice');
+  const currentVal = voiceSelector.value; // Remember what was selected
+  voiceSelector.innerHTML = '';
+  
+  voices.forEach(voice => {
+    const option = document.createElement('option');
+    option.textContent = `${voice.name} (${voice.lang})`;
+    option.setAttribute('data-name', voice.name);
+    option.value = voice.name; // Set value for easy selection
+    voiceSelector.appendChild(option);
+  });
+  
+  // Try to re-select the saved voice
+  if (savedVoiceName && voices.some(v => v.name === savedVoiceName)) {
+    voiceSelector.value = savedVoiceName;
+  } else if (currentVal) { // Or the previously selected value
+    voiceSelector.value = currentVal;
+  }
+}
+
+
+/* -------------------------
+   Local fallback generators (deterministic, realistic)
+   -------------------------*/
+function localGenerateCurriculum(level, field, pacing){
+  const base = [
+    {id:'u1',title:`${field}: Onboarding & Diagnostic`,description:'Baseline assessment and personalised learning plan',projectExample:'Personal learning dashboard',estimatedTime:'3 days',level,scheduledOffsetDays:1},
+    {id:'u2',title:`Foundations of ${field}`,description:'Core principles and fundamentals',projectExample:'Mini project',estimatedTime:'1-2 weeks',level,scheduledOffsetDays:6},
+    {id:'u3',title:`Applied ${field} Methods`,description:'Practical application with data and tools',projectExample:'Applied mini-project',estimatedTime:'2 weeks',level,scheduledOffsetDays:16},
+    {id:'u4',title:`Capstone Project`,description:'Integrate learnings into a final deliverable',projectExample:'Capstone repository',estimatedTime:'3-4 weeks',level,scheduledOffsetDays:30}
+  ];
+  return {level,field,units:base,mastery:{},exams:{},_cache:{},generatedAt:new Date().toISOString()};
+}
+
+function localGenerateExam(unitTitle){
+  return { examId:`ex_${unitTitle.replace(/\s+/g,'_')}`, questions:[
+    {id:'q1',type:'short',question:`Explain the core idea behind ${unitTitle}.`,answer:'A concise model answer describing main idea.'},
+    {id:'q2',type:'project',question:`Design a small project that demonstrates what you learned in ${unitTitle}.`,expected:'A project outline, data sources and success criteria.'}
+  ]};
+}
+
+function localGradeExam(unitTitle, exam, answers){
+  const scores = {};
+  let total = 0;
+  exam.questions.forEach(q=>{
+    const ans = (answers[q.id]||'').trim();
+    const sc = ans.length>200?90: ans.length>50?70: ans.length>10?50:10;
+    scores[q.id]=sc;
+    total += sc;
+  });
+  total = Math.round(total / exam.questions.length);
+  const feedback = {};
+  exam.questions.forEach(q=>{
+    const ans = (answers[q.id]||'').trim();
+    if(!ans) feedback[q.id] = 'No answer provided. Please attempt this question.';
+    else if(ans.length<30) feedback[q.id] = 'Partial answer. Expand with concrete examples and concise arguments.';
+    else feedback[q.id] = 'Good start. Add a concrete example or metric to strengthen your response.';
+  });
+  return { scores, total, feedback, nextSteps:[`Revisit key examples for ${unitTitle}`, 'Add concrete project milestones', 'Resubmit after revision'] };
+}
+
+function localTutorFeedback(question, answer){
+  if(!answer.trim()) return 'Please try answering — even a short attempt helps. Focus on 1–2 key points.';
+  if(answer.trim().length < 40) return 'Nice start! Try adding an example or why that idea matters.';
+  return 'Good explanation. Consider adding a concrete example or a short diagram to support your point.';
+}
+
+/* -------------------------
+   Small helpers (markdown-lite + interactive handling)
+   -------------------------*/
+function splitIntoLessons(text){ if(!text) return []; const parts = text.split(/\n\n+/).map(s=>s.trim()).filter(Boolean); return parts; }
+function renderMarkdownLite(md){ if(!md) return ''; return md.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br/>'); }
+
+/* -------------------------
+   API wrappers (safe fallbacks) - in production move calls to backend
+   -------------------------*/
+async function callGemini(prompt) {
+  let attempts = 0;
+  while (attempts < GEMINI_API_KEYS.length) {
+    const apiKey = GEMINI_API_KEYS[currentApiKeyIndex];
+    if (!apiKey) {
+      currentApiKeyIndex = (currentApiKeyIndex + 1) % GEMINI_API_KEYS.length;
+      attempts++;
+      continue;
+    }
+    
+    try {
+      console.log(`Attempting to call Gemini with API key index: ${currentApiKeyIndex}`);
+      const model = 'gemini-1.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const body = { contents: [{ parts: [{ text: prompt }] }] };
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+      if (res.status === 429 || res.status === 403) {
+        console.warn(`Key index ${currentApiKeyIndex} failed with status ${res.status}. Rotating key.`);
+        currentApiKeyIndex = (currentApiKeyIndex + 1) % GEMINI_API_KEYS.length;
+        attempts++;
+        continue;
+      }
+
+      if (!res.ok) {
+        throw new Error(`API request failed with status ${res.status}`);
+      }
+
+      const json = await res.json();
+      return json?.candidates?.[0]?.content?.parts?.[0]?.text ?? null;
+
+    } catch (e) {
+      console.warn(`Error with key index ${currentApiKeyIndex}:`, e);
+      currentApiKeyIndex = (currentApiKeyIndex + 1) % GEMINI_API_KEYS.length;
+      attempts++;
+    }
+  }
+
+  console.error("All Gemini API keys failed.");
+  return null; // All keys failed
+}
+
+async function searchYouTube(q) {
+  let attempts = 0;
+  while (attempts < YOUTUBE_API_KEYS.length) {
+    const apiKey = YOUTUBE_API_KEYS[currentYoutubeKeyIndex];
+    if (!apiKey) {
+      currentYoutubeKeyIndex = (currentYoutubeKeyIndex + 1) % YOUTUBE_API_KEYS.length;
+      attempts++;
+      continue;
+    }
+
+    try {
+      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(q)}&type=playlist&maxResults=2&key=${apiKey}`;
+      const res = await fetch(url);
+
+      if (res.status === 429 || res.status === 403) {
+        console.warn(`YouTube key index ${currentYoutubeKeyIndex} failed. Rotating.`);
+        currentYoutubeKeyIndex = (currentYoutubeKeyIndex + 1) % YOUTUBE_API_KEYS.length;
+        attempts++;
+        continue;
+      }
+
+      if (!res.ok) throw new Error(`YouTube API error: ${res.status}`);
+      
+      const json = await res.json();
+      return json.items || [];
+    } catch (e) {
+      console.warn(`Error with YouTube key index ${currentYoutubeKeyIndex}:`, e);
+      currentYoutubeKeyIndex = (currentYoutubeKeyIndex + 1) % YOUTUBE_API_KEYS.length;
+      attempts++;
+    }
+  }
+  console.error("All YouTube API keys failed.");
+  return [];
+}
+
+/* -------------------------
+   UI state & flow
+   -------------------------*/
+function saveProgram(program){ save(STORAGE_KEY,program) }
+function loadProgram(){ return load(STORAGE_KEY) }
+
+function updateMasteryUI(){
+  const program = loadProgram();
+  const list = document.getElementById('masteryMap');
+  list.innerHTML = '';
+  if (!program || !program.semesters) {
+    list.innerHTML = '<div class="small">No program loaded</div>';
+    return;
+  }
+
+  program.semesters.forEach(semester => {
+    list.innerHTML += `<div style="padding: 12px; background: #e6eef7; font-weight: 700; margin-top: 12px; border-radius: 6px;">Semester ${semester.semester}</div>`;
+    semester.units.forEach(u => {
+      const mastered = program.mastery && program.mastery[u.id];
+      const exam = program.exams && program.exams[u.id];
+      let status = '<span class="small">Pending</span>';
+      let score = '';
+      let time = '';
+      if (mastered) {
+        status = '<span style="color:var(--ok)">Mastered</span>';
+        time = new Date(mastered).toLocaleDateString();
+      } else if (exam && exam.result) {
+        status = '<span style="color:orange">Exam taken</span>';
+        score = ` • ${exam.result.total}%`;
+        time = exam.gradedAt ? new Date(exam.gradedAt).toLocaleDateString() : '';
+      }
+      list.innerHTML += `
+        <div style="padding:12px;border-bottom:1px solid #f3f6fb">
+          <div style="display:flex;justify-content:space-between">
+            <div><strong>${u.title}</strong></div>
+            <div style="text-align:right">
+              <div class="small">${status}${score}</div>
+              <div class="small">${time}</div>
+            </div>
+          </div>
+        </div>`;
+    });
+  });
+}
+
+function renderProgress(pct, idx, total){ document.getElementById('progressInner').style.width = pct + '%'; document.getElementById('progressPct').innerText = `${pct}% (${idx}/${total})`; }
+
+/* Render unit and lessons (socratic flow) */
+async function renderUnit() {
+  const program = loadProgram();
+  if (!program) return;
+
+  const progress = loadProgress();
+  saveProgress(progress); // Save to keep it consistent
+
+  // Initialize timer if unit changes
+  pauseTimer(); // Stop any running timer
+  secondsSpent = 0;
+  
+  const unitId = program.semesters[progress.semester].units[progress.unit].id;
+  
+  // Load saved time if exists
+  if (program.timeSpent && program.timeSpent[unitId]) {
+    secondsSpent = program.timeSpent[unitId];
+    updateTimerDisplay();
+  }
+  
+  // Enable timer buttons
+  document.getElementById('startTimerBtn').disabled = false;
+  document.getElementById('pauseTimerBtn').disabled = true;
+
+  const semester = program.semesters[progress.semester];
+  if (!semester) {
+    console.error("Semester not found for progress:", progress);
+    return;
+  }
+  const unit = semester.units[progress.unit];
+  if (!unit) {
+    console.error("Unit not found for progress:", progress);
+    return;
+  }
+
+  // Ensure all other major sections are hidden
+  if (document.activeElement) document.activeElement.blur();
+  document.getElementById('unitSection').classList.remove('hidden');
+  document.getElementById('semesterCompleteSection').classList.add('hidden');
+  document.getElementById('programCompleteSection').classList.add('hidden');
+  document.getElementById('overviewSection').classList.add('hidden');
+  document.getElementById('setupSection').style.display = 'none';
+
+
+  document.getElementById('unitTitle').innerText = `S${progress.semester + 1} U${progress.unit + 1}: ${unit.title}`;
+  document.getElementById('unitMeta').innerText = `${program.level} • ${unit.estimatedTime || 'N/A'}`;
+  initTabs();
+  document.getElementById('projectExample').innerText = unit.projectExample || '—';
+
+  ['projectSection', 'readingsSection', 'videosSection', 'homeworkSection'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+
+  program.exams = program.exams || {};
+  let examRec = program.exams[unit.id] || {};
+  document.getElementById('examInfo').innerHTML = `Scheduled: <strong>${examRec.scheduledAt ? new Date(examRec.scheduledAt).toLocaleString() : 'N/A'}</strong>`;
+  document.getElementById('viewFeedbackBtn').disabled = !examRec.result;
+
+  program._cache = program._cache || {};
+  const cachedContent = program._cache[unit.id]?.lessonContent;
+
+  const renderSupplemental = async (content) => {
+    if (content.readingTopics && content.readingTopics.length > 0) renderReadings(content.readingTopics);
+    else document.getElementById('readingsSection').classList.add('hidden');
+
+    const videosContainer = document.getElementById('videos');
+    videosContainer.innerHTML = '<div class="small">Searching for playlists…</div>';
+    const query = content.videoSearchQueries?.[0] || unit.title;
+    const playlists = await searchYouTube(query);
+    const validPlaylists = playlists.filter(pl => pl.id && pl.id.playlistId);
+
+    if (validPlaylists.length > 0) {
+        videosContainer.innerHTML = validPlaylists.map(pl => {
+            const playlistId = pl.id.playlistId;
+            const playlistTitle = pl.snippet.title;
+            return `<div style="margin-top:8px">
+                      <strong>${playlistTitle}</strong>
+                      <iframe src="https://www.youtube.com/embed/videoseries?list=${playlistId}" 
+                              title="${playlistTitle}" 
+                              loading="lazy" 
+                              style="width:100%;height:200px;border:0;border-radius:8px;margin-top:4px;">
+                      </iframe>
+                    </div>`;
+        }).join('');
+    } else {
+        videosContainer.innerHTML = '<div class="small">No relevant playlists found.</div>';
+    }
+
+    document.getElementById('homework').innerText = content.homework;
+  };
+
+  if (cachedContent) {
+    unit.lessons = splitIntoLessons(cachedContent.explanation);
+    if(cachedContent.summaryQuestion) unit.lessons.push(cachedContent.summaryQuestion);
+    unit.lesson_progress = 0;
+    saveProgram(program);
+    renderCurrentLesson();
+    renderSupplemental(cachedContent);
+  } else {
+    document.getElementById('explanationHTML').innerHTML = '<div class="small">Loading AI-powered lesson…</div>';
+    const prompt = `
+Generate a structured learning module for a ${program.level} student in ${program.field} on the topic of "${unit.title}".
+The output MUST be a single, valid JSON object.
+The JSON object must have keys: "explanation", "videoSearchQueries", "readingTopics", "homework", "summaryQuestion".
+- "explanation": A detailed explanation of the topic, consisting of 2-4 paragraphs. Use \\n\\n for newlines between paragraphs. Do NOT include questions in the explanation.
+- "videoSearchQueries": Array of 2 YouTube search query strings.
+- "readingTopics": Array of 2-3 descriptive, multi-word topics suitable for a Wikipedia search to avoid ambiguity.
+- "homework": String with a small assignment.
+- "summaryQuestion": A single, thought-provoking summary question that assesses the student's understanding of the entire explanation.`;
+
+    try {
+      const aiRaw = await callGemini(prompt);
+      if (!aiRaw) throw new Error("API did not return lesson content.");
+      const content = extractJsonFromText(aiRaw);
+      if (!content?.explanation || !content.videoSearchQueries || !content.readingTopics || !content.homework || !content.summaryQuestion) {
+        throw new Error("AI returned malformed lesson content.");
+      }
+      
+      program._cache[unit.id] = { ...program._cache[unit.id], lessonContent: content };
+      unit.lessons = splitIntoLessons(content.explanation);
+      if(content.summaryQuestion) unit.lessons.push(content.summaryQuestion);
+      unit.lesson_progress = 0;
+      saveProgram(program);
+      renderCurrentLesson();
+      renderSupplemental(content);
+
+    } catch (e) {
+      console.warn('Lesson generation failed', e);
+      document.getElementById('explanationHTML').innerHTML = '<div class="card" style="border-color:var(--danger);"><strong style="color:var(--danger);">LESSONS not READY</strong><div class="small" style="margin-top:8px;">The AI service is currently unavailable. Please come back later.</div></div>';
+    }
+  }
+  
+  let totalUnits = 0;
+  let completedUnits = 0;
+  program.semesters.forEach(s => {
+      totalUnits += s.units.length;
+      s.units.forEach(u => {
+          if (program.mastery[u.id]) completedUnits++;
+      });
+  });
+  const pct = totalUnits > 0 ? Math.round((completedUnits / totalUnits) * 100) : 0;
+  renderProgress(pct, completedUnits, totalUnits);
+  updateMasteryUI();
+}
+
+function renderCurrentLesson() {
+  const program = loadProgram();
+  const progress = loadProgress();
+  const unit = program.semesters[progress.semester]?.units[progress.unit];
+  if (!unit) return;
+
+  const lessons = unit.lessons || [];
+  const lessonProgress = unit.lesson_progress || 0;
+  const container = document.getElementById('explanationHTML');
+  if (lessonProgress === 0) container.innerHTML = '';
+  
+  if (lessonProgress >= lessons.length) {
+    container.innerHTML += `<div class="card" style="margin-top:12px"><h4>Lesson complete</h4><p class="small">Explore the project, readings, and videos below.</p></div>`;
+    ['projectSection', 'readingsSection', 'videosSection', 'homeworkSection'].forEach(id => {
+      document.getElementById(id).classList.remove('hidden');
+    });
+    return;
+  }
+  const current = lessons[lessonProgress];
+  const lessonNode = document.createElement('div');
+  lessonNode.className = 'lesson-content animate-in';
+  const textContainer = document.createElement('div');
+  textContainer.innerHTML = renderMarkdownLite(current);
+  lessonNode.appendChild(textContainer);
+  
+  if (current.includes('?')) {
+    const qContainer = document.createElement('div');
+    qContainer.style.marginTop = '10px';
+    qContainer.innerHTML = `<textarea class='interactive-reply' placeholder='Type your thoughts (press Ctrl+Enter to submit)'></textarea>
+                            <div class="controls" style="margin-top:8px; display:flex; gap:8px;">
+                                <button class='btn small submit-btn'>Submit Answer</button>
+                                <button class='btn ghost small skip-btn'>Skip</button>
+                                <button class='btn ghost small listen-btn'><i class="fas fa-volume-up"></i> Listen</button>
+                            </div>
+                            <div class='interactive-feedback-box hidden'></div>`;
+    lessonNode.appendChild(qContainer);
+
+    const ta = qContainer.querySelector('textarea');
+    const submitBtn = qContainer.querySelector('.submit-btn');
+    const skipBtn = qContainer.querySelector('.skip-btn');
+    const listenBtn = qContainer.querySelector('.listen-btn');
+    const feedbackBox = qContainer.querySelector('.interactive-feedback-box');
+
+    const advanceLesson = () => {
+      unit.lesson_progress = (unit.lesson_progress || 0) + 1;
+      saveProgram(program);
+      renderCurrentLesson();
+    };
+
+    submitBtn.addEventListener('click', async () => {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Checking…';
+      const feedback = await getTutorFeedback(current, ta.value);
+      const feedbackTextElement = document.createElement('div');
+      feedbackTextElement.innerHTML = renderMarkdownLite(feedback);
+      
+      feedbackBox.innerHTML = ''; // Clear previous content
+      feedbackBox.appendChild(feedbackTextElement);
+
+      const feedbackControls = document.createElement('div');
+      feedbackControls.style.cssText = "margin-top:8px; display:flex; gap:8px;";
+      
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn small';
+      nextBtn.textContent = 'Continue →';
+      nextBtn.addEventListener('click', advanceLesson);
+
+      const listenFeedbackBtn = document.createElement('button');
+      listenFeedbackBtn.className = 'btn ghost small';
+      listenFeedbackBtn.innerHTML = '<i class="fas fa-volume-up"></i> Listen';
+      listenFeedbackBtn.addEventListener('click', () => speakText(feedbackTextElement));
+
+      feedbackControls.appendChild(nextBtn);
+      feedbackControls.appendChild(listenFeedbackBtn);
+      feedbackBox.appendChild(feedbackControls);
+      
+      feedbackBox.classList.remove('hidden');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Answer';
+    });
+
+    skipBtn.addEventListener('click', advanceLesson);
+    listenBtn.addEventListener('click', () => speakText(textContainer));
+    ta.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); submitBtn.click(); } });
+  } else {
+    const buttonContainer = document.createElement('div');
+    buttonContainer.style.cssText = "margin-top:10px; display:flex; gap:8px;";
+    
+    const nextButton = document.createElement('button');
+    nextButton.className = 'btn small';
+    nextButton.textContent = 'Next';
+    nextButton.addEventListener('click', () => {
+      unit.lesson_progress = (unit.lesson_progress || 0) + 1;
+      saveProgram(program);
+      renderCurrentLesson();
+    });
+
+    const listenButton = document.createElement('button');
+    listenButton.className = 'btn ghost small';
+    listenButton.innerHTML = '<i class="fas fa-volume-up"></i> Listen';
+    listenButton.addEventListener('click', () => speakText(textContainer));
+
+    buttonContainer.appendChild(nextButton);
+    buttonContainer.appendChild(listenButton);
+    lessonNode.appendChild(buttonContainer);
+  }
+
+  container.appendChild(lessonNode);
+  lessonNode.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+/* readings render - Updated with Wikipedia integration */
+function renderReadings(topics) {
+  const container = document.getElementById('readingGrid');
+  if (!topics || topics.length === 0) {
+    container.innerHTML = '<div class="small">No reading topics for this unit.</div>';
+    return;
+  }
+  
+  let html = '<p class="small">Click on any topic to read about it on Wikipedia:</p>';
+  html += '<ul style="padding-left: 20px; margin-top: 8px;">';
+  html += topics.map(topic => 
+    `<li class="small" style="margin-bottom: 4px;">
+      <a href="#" class="wiki-topic-link" data-topic="${topic}">${topic}</a>
+    </li>`
+  ).join('');
+  html += '</ul>';
+  
+  container.innerHTML = html;
+  
+  // Add event listeners to Wikipedia links
+  document.querySelectorAll('.wiki-topic-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      fetchWikipediaArticle(link.getAttribute('data-topic'));
+    });
+  });
+}
+
+/* Tutor feedback wrapper */
+async function getTutorFeedback(question, answer){
+  const program = loadProgram() || {};
+  const prompt = `As an AI tutor for a ${program.level} student in ${program.field}, provide concise, constructive feedback on the student's answer. Question: "${question}". Student's answer: "${answer}". If the answer is empty or very short, gently encourage them to elaborate.`;
+  const ai = await callGemini(prompt);
+  if(ai) return ai;
+  return "The AI tutor is currently unavailable. Please try again in a moment.";
+}
+
+/* -------------------------
+   Exam flow (completed)
+   -------------------------*/
+
+/**
+ * Safely extract a JSON substring from text that may contain markdown fences or surrounding text.
+ * Returns parsed object or null.
+ */
+function extractJsonFromText(text){
+  if(!text || typeof text !== 'string') return null;
+  // Try to find code fences first
+  const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  const candidate = fenceMatch ? fenceMatch[1] : text;
+  // Find first { ... } block (simple)
+  const firstBrace = candidate.indexOf('{');
+  const lastBrace = candidate.lastIndexOf('}');
+  if(firstBrace >= 0 && lastBrace > firstBrace){
+    const jsonStr = candidate.slice(firstBrace, lastBrace + 1);
+    try { return JSON.parse(jsonStr); } catch(e){ /* fallthrough */ }
+  }
+  // As a last resort attempt a direct parse
+  try { return JSON.parse(candidate); } catch(e){ return null; }
+}
+
+async function openExamModal(examType = 'unit') {
+  const program = loadProgram();
+  if (!program) return;
+
+  const progress = loadProgress();
+  const isFinal = examType === 'final';
+  const isSemester = examType === 'semester';
+
+  let unit, unitTitle, examRecordKey, unitTitlesForPrompt;
+
+  if (isFinal) {
+    unit = null;
+    unitTitle = `Final Exam for ${program.field}`;
+    examRecordKey = 'final_exam';
+    unitTitlesForPrompt = program.semesters.flatMap(s => s.units.map(u => u.title));
+  } else if (isSemester) {
+    unit = null;
+    const semester = program.semesters[progress.semester];
+    unitTitle = `Semester ${progress.semester + 1} Exam`;
+    examRecordKey = `s${progress.semester + 1}_exam`;
+    unitTitlesForPrompt = semester.units.map(u => u.title);
+  } else { // 'unit'
+    unit = program.semesters[progress.semester].units[progress.unit];
+    unitTitle = unit.title;
+    examRecordKey = unit.id;
+    unitTitlesForPrompt = null;
+  }
+
+  currentExamContext = {
+    examType,
+    recordKey: examRecordKey,
+    title: unitTitle,
+    level: program.level,
+    field: program.field,
+    unitTitles: unitTitlesForPrompt
+  };
+
+  const modal = document.getElementById('examModal');
+  modal.style.display = 'flex';
+  document.getElementById('examTitleText').innerText = `Test: ${unitTitle}`;
+
+  // Reset and start timer
+  clearInterval(examTimerInterval);
+  let examDuration = 90 * 60; // 90 minutes in seconds
+  const timerDisplay = document.getElementById('examTimer');
+
+  examTimerInterval = setInterval(() => {
+    examDuration--;
+    const minutes = Math.floor(examDuration / 60);
+    const seconds = examDuration % 60;
+    timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+    if (examDuration <= 0) {
+      clearInterval(examTimerInterval);
+      alert('Time is up! Your exam will be submitted automatically.');
+      submitExam();
+    }
+  }, 1000);
+
+  program.exams = program.exams || {};
+  let rec = program.exams[examRecordKey] || { scheduledAt: new Date().toISOString(), exam: null, answers: null, result: null };
+  rec.title = unitTitle; // Save title for PDF generation
+
+  const qContainer = document.getElementById('examQuestionsContainer');
+  qContainer.innerHTML = '';
+
+  if (!rec.exam) {
+    document.getElementById('examHeader').innerText = `Preparing Test for: ${unitTitle}…`;
+    document.getElementById('submitExamBtn').disabled = true;
+    qContainer.innerHTML = '<div class="small">Generating structured questions with AI…</div>';
+
+    let exam = null;
+    try {
+      let prompt;
+      if (isFinal) {
+        prompt = `Create a comprehensive final exam in JSON format for a ${program.level} program in ${program.field}. The exam must cover all of the following units: ${unitTitlesForPrompt.join(', ')}. Generate exactly 60 multiple-choice questions in total. The output MUST be a valid JSON object with a "questions" array. Each question object must include: "id" (unique, e.g., "q1"), "type" ('multiple-choice'), "question" (string), "options" (an array of 4 strings), and "answer" (the correct option string from the "options" array).`;
+      } else if (isSemester) {
+        prompt = `Create a semester exam in JSON format for a ${program.level} program in ${program.field}. The exam must cover all of the following units for Semester ${progress.semester + 1}: ${unitTitlesForPrompt.join(', ')}. Generate 5 multiple-choice questions for each unit. The output MUST be a valid JSON object with a "questions" array. Each question object must include: "id", "type" ('multiple-choice'), "question", "options" (an array of 4 strings), and "answer".`;
+      } else { // unit
+        prompt = `Create a structured test for the unit titled "${unitTitle}". The program is at the ${program.level} level in ${program.field}. Output MUST be a valid JSON object with a top-level "questions" array. Each question object should include: "id" (e.e., "q1"), "type" ('short'|'project'), "question" (string).`;
+      }
+      const aiRaw = await callGemini(prompt);
+        if (!aiRaw) throw new Error("API did not return test content.");
+
+        const parsed = extractJsonFromText(aiRaw);
+        if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+            exam = parsed;
+        } else {
+            throw new Error("Failed to parse a valid test from AI response.");
+        }
+    } catch(e) {
+        console.warn('AI test generation error', e);
+    }
+
+    if(exam){
+      rec.exam = exam;
+      program.exams[examRecordKey] = rec;
+      saveProgram(program);
+      document.getElementById('examHeader').innerText = `Test: ${unitTitle}`;
+      document.getElementById('submitExamBtn').disabled = false;
+    } else {
+      document.getElementById('examHeader').innerText = 'Error Preparing Test';
+      qContainer.innerHTML = `<div class="small" style="color:var(--danger)">Could not prepare the test. The AI service may be unavailable. Please close this and try again later.</div>`;
+      return;
+    }
+  }
+
+  const html = rec.exam.questions.map((q, qi) => {
+    let answerHtml = '';
+    if (q.type === 'multiple-choice' && q.options) {
+        answerHtml = q.options.map(opt => `
+            <div style="margin: 8px 0;">
+                <label style="display:flex; align-items:center; gap:8px; font-weight:normal;">
+                    <input type="radio" name="${q.id}" value="${opt}" style="width:auto;">
+                    <span>${opt}</span>
+                </label>
+            </div>
+        `).join('');
+    } else { // Fallback to short answer
+        const placeholder = q.type === 'short' ? '2–4 sentences' : 'Project approach / deliverable';
+        answerHtml = `<textarea data-q="${q.id}" style="margin-top:8px;width:100%;min-height:90px" placeholder="${placeholder}"></textarea>`;
+    }
+    
+    return `<div style="margin-bottom:12px;padding:12px;background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+                <strong style="display:block; margin-bottom:8px;">${qi + 1}. ${q.question}</strong>
+                <div>${answerHtml}</div>
+            </div>`;
+  }).join('');
+  document.getElementById('examQuestionsContainer').innerHTML = html;
+  program.exams[examRecordKey] = rec;
+  saveProgram(program);
+}
+
+async function openFinalExamModal() {
+  await openExamModal('final');
+}
+
+async function submitExam(){
+  if (!currentExamContext) return alert('Error: No exam context found.');
+  const context = { ...currentExamContext }; // Create a local copy
+  
+  const program = loadProgram();
+  if(!program) return;
+  
+  const { recordKey, title } = context;
+  const rec = program.exams && program.exams[recordKey];
+  if(!rec || !rec.exam) return alert('No exam available');
+
+  const answers = {};
+  rec.exam.questions.forEach(q=>{
+    const ta = document.querySelector(`[data-q='${q.id}']`);
+    if(ta) answers[q.id] = ta.value.trim();
+    else {
+      const radio = document.querySelector(`input[name="${q.id}"]:checked`);
+      answers[q.id] = radio ? radio.value : '';
+    }
+  });
+  rec.answers = answers;
+  rec.takenAt = new Date().toISOString();
+  program.exams[recordKey]=rec;
+  saveProgram(program);
+
+  document.getElementById('examLoadingOverlay').style.display = 'flex';
+  document.getElementById('submitExamBtn').disabled = true;
+  clearInterval(examTimerInterval);
+
+  let gradeRes = null;
+  try {
+    const gradePrompt = `Grade this test based on the provided answers. The test is for "${title}". Return ONLY a valid JSON object with this structure: { "scores": { "q1": 85, ... }, "total": number (average score), "feedback": { "q1": "Great explanation...", ... }, "nextSteps": ["string1", "string2"] }. \n\nExam: ${JSON.stringify(rec.exam)}\n\nAnswers: ${JSON.stringify(answers)}`;
+    const aiRaw = await callGemini(gradePrompt);
+    if (aiRaw) {
+      const parsed = extractJsonFromText(aiRaw);
+      if (parsed && parsed.total !== undefined && parsed.scores && parsed.feedback) {
+        gradeRes = parsed;
+      }
+    }
+    if (!gradeRes) {
+        throw new Error("Failed to get valid grading from AI.");
+    }
+  } catch(e) {
+    console.warn('AI grading error', e);
+    toast('AI grading service failed. Please try again later.', 4000);
+    document.getElementById('submitExamBtn').disabled = false;
+    document.getElementById('examLoadingOverlay').style.display = 'none';
+    return;
+  }
+
+  rec.result = gradeRes;
+  rec.gradedAt = new Date().toISOString();
+  program.exams[recordKey] = rec;
+  
+  document.getElementById('examLoadingOverlay').style.display = 'none';
+
+  if (context.examType === 'final') {
+    if (gradeRes.total >= 60) {
+      program.graduated = true;
+      document.getElementById('examModal').style.display = 'none';
+      document.getElementById('unitSection').classList.add('hidden');
+      document.getElementById('programCompleteSection').classList.remove('hidden');
+      toast('Congratulations! You passed the final exam!', 5000);
+    } else {
+      document.getElementById('submitExamBtn').disabled = false; // Re-enable button
+      alert(`Your score is ${gradeRes.total}%. A score of 60% is required to pass. Please review your answers and try again.`);
+    }
+  } else if (context.examType === 'semester') {
+    if (gradeRes.total >= 60) {
+      const examBody = document.querySelector('#examModal .exam-body');
+      examBody.innerHTML = `
+        <div style="text-align:center; padding: 20px;">
+            <h2 style="color:var(--ok);">Semester Exam Passed!</h2>
+            <p style="font-size:18px;">Your Score: <strong>${gradeRes.total}%</strong></p>
+            <p>Congratulations on passing the exam. You may now proceed to the next semester.</p>
+            <div style="margin-top: 25px; display:flex; justify-content:center; gap:12px;">
+                <button id="modalProceedBtn" class="btn">Proceed to Next Semester</button>
+                <button id="modalDownloadBtn" class="btn secondary">Download Results</button>
+            </div>
+        </div>
+      `;
+      document.getElementById('modalProceedBtn').addEventListener('click', proceedToNextSemester);
+      document.getElementById('modalDownloadBtn').addEventListener('click', () => generateResultsPdf(recordKey));
+    } else {
+      document.getElementById('submitExamBtn').disabled = false; // Re-enable button
+      alert(`Your score is ${gradeRes.total}%. You need 60% to pass. Please review your answers and try again.`);
+    }
+  } else { // 'unit' exam
+    if (gradeRes.total >= 70) {
+      program.mastery = program.mastery || {};
+      program.mastery[recordKey] = new Date().toISOString();
+      toast(`Scored ${gradeRes.total}% — marked Mastered`);
+      document.getElementById('markMasteredBtn').click(); // Auto-advance on passing
+    } else {
+      toast(`Scored ${gradeRes.total}% — review feedback and try again.`);
+    }
+     document.getElementById('examModal').style.display = 'none';
+  }
+
+  saveProgram(program);
+  updateMasteryUI();
+  if (context.examType === 'unit') renderUnit();
+  currentExamContext = null;
+}
+
+/* -------------------------
+   Events
+   -------------------------*/
+document.getElementById('sampleBtn').addEventListener('click', ()=>{
+  const program = {
+    level: 'Certificate', field: 'Sample Field', pacing: 'self-directed',
+    semesters: [{ semester: 1, units: localGenerateCurriculum('Certificate', 'Sample Field').units }],
+    mastery: {}, exams: {}, _cache: {}, generatedAt: new Date().toISOString()
+  };
+  saveProgram(program);
+  saveProgress({ semester: 0, unit: 0 });
+  renderCurriculumOverview(program);
+  toast('Sample program loaded');
+});
+
+document.getElementById('demoOfflineBtn').addEventListener('click', ()=>{
+  const program = {
+    level: 'Diploma', field: 'Data Science', pacing: 'self-directed',
+    semesters: [{ semester: 1, units: localGenerateCurriculum('Diploma', 'Data Science').units }],
+    mastery: {}, exams: {}, _cache: {}, generatedAt: new Date().toISOString()
+  };
+  saveProgram(program);
+  saveProgress({ semester: 0, unit: 0 });
+  renderCurriculumOverview(program);
+  toast('Offline demo loaded');
+});
+
+function renderCurriculumOverview(program) {
+  const overviewSection = document.getElementById('overviewSection');
+  const overviewList = document.getElementById('overviewList');
+  
+  overviewList.innerHTML = ''; // Clear previous
+  
+  program.semesters.forEach(semester => {
+    overviewList.innerHTML += `<h3 style="padding: 12px; background: #f0f4f8; margin-top: 1.5rem; border-radius:6px;">Semester ${semester.semester}</h3>`;
+    semester.units.forEach(u => {
+      overviewList.innerHTML += `
+        <div style="padding:12px; border-bottom:1px solid #f3f6fb">
+          <strong>${u.title}</strong>
+          <div class="small">${u.description}</div>
+          <div class="small meta" style="color: var(--accent);">${u.estimatedTime || 'N/A'}</div>
+        </div>
+      `;
+    });
+  });
+  
+  document.getElementById('setupSection').style.display = 'none';
+  overviewSection.classList.remove('hidden');
+
+  // Add semester jump buttons
+  const jumpContainer = document.createElement('div');
+  jumpContainer.id = 'semesterJumpContainer';
+  jumpContainer.style.marginTop = '20px';
+  jumpContainer.style.paddingTop = '20px';
+  jumpContainer.style.borderTop = '1px solid var(--border)';
+  jumpContainer.innerHTML = '<h4 style="margin-top:0; margin-bottom: 12px;">Semester Quick Jump</h4>';
+  
+  const buttonGrid = document.createElement('div');
+  buttonGrid.style.display = 'flex';
+  buttonGrid.style.flexWrap = 'wrap';
+  buttonGrid.style.gap = '10px';
+
+  program.semesters.forEach((semester, index) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn ghost small jump-btn';
+    btn.textContent = `Semester ${semester.semester}`;
+    btn.dataset.semesterIndex = index;
+    buttonGrid.appendChild(btn);
+  });
+
+  jumpContainer.appendChild(buttonGrid);
+  overviewSection.appendChild(jumpContainer);
+
+  initTabs();
+  initSearch();
+  updateCurriculumStats();
+}
+
+document.getElementById('startBtn').addEventListener('click', async()=>{
+  const level = document.getElementById('programLevel').value;
+  const field = document.getElementById('fieldInput').value.trim();
+  const pacing = document.getElementById('pacingMode').value;
+  if(!field){ alert('Please enter a field of study'); return; }
+
+  const semesterMap = { 'Certificate': 2, 'Diploma': 4, 'Degree': 8, 'Masters': 4, 'PhD': 8 };
+  const numSemesters = semesterMap[level];
+
+  const btn = document.getElementById('startBtn');
+  const apiError = document.getElementById('apiError');
+  btn.disabled = true;
+  btn.innerText = `Generating ${numSemesters}-semester program with AI…`;
+  apiError.style.display = 'none';
+
+  const prompt = `
+Generate a full curriculum for a ${level} program in "${field}".
+The curriculum must be structured into exactly ${numSemesters} semesters.
+The output MUST be a single, valid JSON object with a top-level key "semesters".
+"semesters" should be an array of semester objects.
+
+Each semester object in the array must have two keys:
+1. "semester": The semester number (e.e., 1, 2, 3...).
+2. "units": An array of 3-5 unit objects for that semester.
+
+Each unit object must have the following keys: "id" (unique string, e.e., "s1u1"), "title", "description", "projectExample", "estimatedTime".
+
+Example for a 2-semester program:
+{
+  "semesters": [
+    {
+      "semester": 1,
+      "units": [
+        { "id": "s1u1", "title": "Introduction to ${field}", "description": "Core principles and fundamentals.", "projectExample": "Mini project on core principles.", "estimatedTime": "2 weeks" }
+      ]
+    },
+    {
+      "semester": 2,
+      "units": [
+        { "id": "s2u1", "title": "Advanced ${field} Methods", "description": "Practical application of methods.", "projectExample": "Applied mini-project.", "estimatedTime": "4 weeks" }
+      ]
+    }
+  ]
+}`;
+
+  try {
+    const aiRaw = await callGemini(prompt);
+    if (!aiRaw) throw new Error("API call returned no data.");
+    
+    const json = extractJsonFromText(aiRaw);
+    if (!json || !Array.isArray(json.semesters) || json.semesters.length === 0) {
+      console.warn('AI curriculum parse fail', aiRaw);
+      throw new Error("Failed to get a valid curriculum from the AI. The format might be incorrect.");
+    }
+
+    const program = {
+      level,
+      field,
+      pacing,
+      semesters: json.semesters,
+      mastery: {},
+      exams: {},
+      _cache: {},
+      generatedAt: new Date().toISOString()
+    };
+    
+    saveProgram(program);
+    saveProgress({ semester: 0, unit: 0 });
+    updateMasteryUI();
+    renderCurriculumOverview(program);
+    toast('AI-powered curriculum generated successfully!');
+
+  } catch (e) {
+    console.error("Failed to generate curriculum:", e);
+    apiError.innerText = 'The AI service is currently unavailable. Please try again later or use the Sample/Offline mode.';
+    apiError.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.innerText = 'Generate Curriculum';
+  }
+});
+
+document.getElementById('startLearningBtn').addEventListener('click', () => {
+  document.getElementById('overviewSection').classList.add('hidden');
+  renderUnit();
+});
+
+// mark mastered & next unit
+document.getElementById('markMasteredBtn').addEventListener('click', () => {
+  const program = loadProgram();
+  const progress = loadProgress();
+  const semester = program.semesters[progress.semester];
+  const unit = semester.units[progress.unit];
+
+  program.mastery[unit.id] = new Date().toISOString();
+  
+  const isLastUnitInSemester = progress.unit >= semester.units.length - 1;
+  const isLastSemester = progress.semester >= program.semesters.length - 1;
+
+  if (isLastUnitInSemester && isLastSemester) {
+    if (confirm('You have completed all units and are about to start the final exam. Are you ready?')) {
+      toast('Starting final exam...', 3000);
+      openFinalExamModal();
+    }
+  } else if (isLastUnitInSemester) {
+    if (confirm(`You have completed Semester ${progress.semester + 1}. Are you ready to take the semester exam?`)) {
+      toast('Starting semester exam...', 3000);
+      openExamModal('semester');
+    }
+  } else {
+    progress.unit++;
+    saveProgress(progress);
+    renderUnit();
+  }
+  
+  saveProgram(program);
+  updateMasteryUI();
+});
+
+function proceedToNextSemester() {
+    document.getElementById('examModal').style.display = 'none';
+    const progress = loadProgress();
+    progress.semester++;
+    progress.unit = 0;
+    saveProgress(progress);
+    renderUnit();
+    toast(`Welcome to Semester ${progress.semester + 1}!`);
+}
+
+document.getElementById('nextSemesterBtn').addEventListener('click', proceedToNextSemester);
+
+document.getElementById('prevLessonBtn').addEventListener('click', () => {
+  const program = loadProgram();
+  const progress = loadProgress();
+  const unit = program.semesters[progress.semester].units[progress.unit];
+  if (unit.lesson_progress && unit.lesson_progress > 0) {
+    unit.lesson_progress--;
+    saveProgram(program);
+    renderCurrentLesson();
+  } else {
+    toast('Already at beginning of unit');
+  }
+});
+
+document.getElementById('nextLessonBtn').addEventListener('click', () => {
+  const program = loadProgram();
+  const progress = loadProgress();
+  const unit = program.semesters[progress.semester].units[progress.unit];
+  unit.lesson_progress = (unit.lesson_progress || 0) + 1;
+  saveProgram(program);
+  renderCurrentLesson();
+});
+
+document.getElementById('skipLessonBtn').addEventListener('click', () => {
+  const program = loadProgram();
+  const progress = loadProgress();
+  const unit = program.semesters[progress.semester].units[progress.unit];
+  unit.lesson_progress = (unit.lesson_progress || 0) + 1;
+  saveProgram(program);
+  renderCurrentLesson();
+});
+
+document.getElementById('collapseBtn').addEventListener('click', ()=>{ document.getElementById('explanationHTML').innerHTML='(Explanation collapsed)'; });
+
+// exam controls
+document.getElementById('takeExamBtn').addEventListener('click', ()=>openExamModal('unit'));
+document.getElementById('cancelExamBtn').addEventListener('click', ()=>{ 
+  clearInterval(examTimerInterval);
+  document.getElementById('examModal').style.display='none'; 
+  currentExamContext = null; 
+});
+document.getElementById('submitExamBtn').addEventListener('click', ()=>{ if(confirm('Submit exam for grading?')) submitExam(); });
+
+document.getElementById('viewFeedbackBtn').addEventListener('click', ()=>{
+  const progress = loadProgress();
+  const program = loadProgram();
+  if (!program) return;
+  const unit = program.semesters[progress.semester]?.units[progress.unit];
+  if (!unit) return;
+  
+  const rec = program.exams && program.exams[unit.id];
+  if(!rec || !rec.result) {
+    toast('No feedback available yet.', 3000);
+    return;
+  }
+  
+  const res = rec.result;
+  const feedbackContentEl = document.getElementById('feedbackContent');
+  const feedbackModal = document.getElementById('feedbackModal');
+
+  let feedbackHTML = `<h3>Overall Score: ${res.total}%</h3>`;
+  let fullTextForSpeech = `Your overall score is ${res.total} percent. `;
+
+  feedbackHTML += '<h4>Detailed Feedback:</h4>';
+  fullTextForSpeech += 'Here is your detailed feedback. ';
+
+  const feedbackItems = Object.entries(res.feedback || {}).map(([qId, feedback]) => {
+    const question = rec.exam?.questions?.find(q => q.id === qId)?.question || qId;
+    return { question, feedback };
+  });
+
+  if(feedbackItems.length > 0) {
+    feedbackHTML += '<ul style="padding-left: 20px;">';
+    feedbackItems.forEach(item => {
+        feedbackHTML += `<li style="margin-bottom: 15px;"><strong>Question:</strong> ${item.question}<br><strong>Feedback:</strong> ${item.feedback}</li>`;
+        fullTextForSpeech += `For the question: ${item.question}. Your feedback is: ${item.feedback}. `;
+    });
+    feedbackHTML += '</ul>';
+  } else {
+    feedbackHTML += '<p>No specific feedback provided.</p>';
+  }
+
+  feedbackHTML += '<h4>Next Steps:</h4>';
+  fullTextForSpeech += 'Your suggested next steps are: ';
+  const nextSteps = res.nextSteps || ['Review the material and try again.'];
+  feedbackHTML += '<ul style="padding-left: 20px;">';
+  nextSteps.forEach(step => {
+    feedbackHTML += `<li>${step}</li>`;
+    fullTextForSpeech += `${step}. `;
+  });
+  feedbackHTML += '</ul>';
+
+  feedbackContentEl.innerHTML = feedbackHTML;
+
+  const listenBtn = document.getElementById('listenFeedbackBtn');
+  const listenBtnClone = listenBtn.cloneNode(true);
+  listenBtn.parentNode.replaceChild(listenBtnClone, listenBtn);
+  listenBtnClone.addEventListener('click', () => {
+    speakText(fullTextForSpeech);
+  });
+
+  feedbackModal.style.display = 'flex';
+});
+
+// export & clear
+document.getElementById('exportBtn').addEventListener('click', ()=>{ const program = loadProgram(); if(!program) return alert('No program'); const blob = new Blob([JSON.stringify(program,null,2)],{type:'application/json'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download = `${program.field||'program'}_mastery.json`; a.click(); });
+
+document.getElementById('clearBtn').addEventListener('click', ()=>{ if(!confirm('Clear local program & progress?')) return; remove(STORAGE_KEY); remove(PROGRESS_KEY); location.reload(); });
+
+// keyboard shortcuts
+window.addEventListener('keydown',(e)=>{ if(e.key==='n'){ document.getElementById('nextLessonBtn').click(); } if(e.key==='p'){ document.getElementById('prevLessonBtn').click(); } });
+
+function generateResultsPdf(examRecordKey) {
+    const program = loadProgram();
+    const examData = program.exams[examRecordKey];
+    if (!examData || !examData.result) {
+        alert('No result found to generate PDF.');
+        return;
+    }
+
+    const studentName = prompt('Please enter your full name for the certificate:', 'Student Name');
+    if (!studentName) return;
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(24);
+    doc.text('Certificate of Achievement', 105, 25, null, null, 'center');
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(16);
+    doc.text(`This is to certify that`, 105, 45, null, null, 'center');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(26);
+    doc.text(studentName, 105, 60, null, null, 'center');
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(16);
+    doc.text(`has successfully completed the exam for`, 105, 75, null, null, 'center');
+    
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(18);
+    doc.text(examData.title, 105, 85, null, null, 'center');
+    
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(16);
+    doc.text(`with a final score of`, 105, 100, null, null, 'center');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(28);
+    doc.text(`${examData.result.total}%`, 105, 115, null, null, 'center');
+    
+    doc.setFontSize(12);
+    doc.text(`Date of Completion: ${new Date(examData.gradedAt).toLocaleDateString()}`, 105, 130, null, null, 'center');
+    
+    doc.setFont('helvetica', 'bold');
+    doc.text('Royal African College', 105, 150, null, null, 'center');
+
+    doc.save(`${studentName}_${examData.title.replace(/\s/g, '_')}_Certificate.pdf`);
+}
+
+// initial restore
+window.addEventListener('DOMContentLoaded', ()=>{
+  const program = loadProgram();
+  if (program && program.graduated) {
+    document.getElementById('setupSection').style.display = 'none';
+    document.getElementById('overviewSection').classList.add('hidden');
+    document.getElementById('unitSection').classList.add('hidden');
+    document.getElementById('graduationSection').classList.remove('hidden');
+  } else if (program && program.semesters && program.semesters.length > 0) {
+    document.getElementById('setupSection').style.display = 'none';
+    renderCurriculumOverview(program);
+    updateMasteryUI();
+  }
+});
+
+// semester jump logic
+document.getElementById('overviewSection').addEventListener('click', (e) => {
+  if (e.target.classList.contains('jump-btn')) {
+    const semesterIndex = parseInt(e.target.dataset.semesterIndex, 10);
+    if (isNaN(semesterIndex)) return;
+
+    const code = prompt('Please enter the access code to jump to this semester:');
+    if (code === '232425') {
+      const progress = { semester: semesterIndex, unit: 0 };
+      saveProgress(progress);
+      renderUnit();
+      toast(`Successfully jumped to Semester ${semesterIndex + 1}`);
+    } else if (code !== null) { // Don't alert if the user clicked "Cancel"
+      alert('Invalid access code.');
+    }
+  }
+});
+
+// PDF download listeners
+document.getElementById('downloadSemesterPdfBtn').addEventListener('click', () => {
+    const progress = loadProgress();
+    const examRecordKey = `s${progress.semester + 1}_exam`;
+    generateResultsPdf(examRecordKey);
+});
+
+document.getElementById('downloadFinalPdfBtn').addEventListener('click', () => {
+    generateResultsPdf('final_exam');
+});
+</script>
+</body>
+</html>

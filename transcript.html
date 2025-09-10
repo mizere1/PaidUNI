@@ -1,0 +1,2459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oxford Home Study Transcript Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <!-- Other dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <style>
+        :root {
+            --ohs-blue: #1a3a6d;
+            --ohs-gold: #d4af37;
+            --ohs-light-blue: #3c6eb4;
+            --ohs-light-gray: #f0f0f0;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --accent-primary: #1a3a6d;
+            --accent-secondary: #3c6eb4;
+            --border: #cccccc;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--ohs-blue), var(--ohs-light-blue));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: var(--ohs-gold);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .user-status {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--ohs-light-blue);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .user-email {
+            font-weight: 600;
+            color: white;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn:active {
+            transform: scale(0.97);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+        }
+        
+        .btn-logout:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow-md);
+            padding: 20px;
+        }
+        
+        .preview-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow-md);
+            padding: 20px;
+        }
+        
+        .section-title {
+            color: var(--ohs-blue);
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--ohs-light-gray);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            background: var(--ohs-light-blue);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .form-grid {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-row-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .form-row-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .form-row-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--ohs-blue);
+            box-shadow: 0 0 0 3px rgba(26, 58, 109, 0.1);
+        }
+        
+        input::placeholder {
+            color: #aaa;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn-primary {
+            background: var(--ohs-blue);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0d2444;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn-secondary {
+            background: var(--ohs-light-blue);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #2c5a9d;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-ai {
+            background: linear-gradient(135deg, #6f42c1, #9d50bb);
+            color: white;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .year-section {
+            background: var(--ohs-light-gray);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+        }
+        
+        .year-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .year-title {
+            font-weight: 600;
+            color: var(--ohs-blue);
+        }
+        .semester-section {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .semester-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .semester-title {
+            font-weight: 600;
+            color: var(--ohs-light-blue);
+        }
+        
+        .module-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .module-table th, .module-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .module-table th {
+            background: var(--ohs-blue);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .module-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .module-table input {
+            padding: 8px 10px;
+            font-size: 0.95rem;
+        }
+        
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 6px 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .remove-btn:hover {
+            background: #bd2130;
+        }
+        
+        .pdf-preview {
+            background: white;
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: var(--shadow-sm);
+            font-family: 'Times New Roman', serif;
+            position: relative;
+            font-size: 11pt;
+        }
+        
+        .transcript-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid var(--ohs-blue);
+        }
+        
+        .ohs-logo {
+            width: 100px;
+            height: 100px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ohs-blue);
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-align: center;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+        
+        .ohs-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .institution-info {
+            text-align: center;
+            flex-grow: 1;
+        }
+        
+        .institution-info h2 {
+            color: var(--ohs-blue);
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .institution-info p {
+            color: var(--text-secondary);
+            margin: 3px 0;
+            font-size: 10pt;
+        }
+        
+        .transcript-title {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .transcript-title h1 {
+            color: var(--ohs-blue);
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px solid var(--ohs-gold);
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+        
+        .student-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .info-group {
+            display: flex;
+            margin-bottom: 12px;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            min-width: 150px;
+            color: var(--ohs-blue);
+            font-size: 10pt;
+        }
+
+        .info-group div {
+            font-size: 10pt;
+        }
+        
+        .academic-years {
+            margin-bottom: 30px;
+        }
+        
+        .year-header-preview {
+            background: var(--ohs-blue);
+            color: white;
+            padding: 10px 15px;
+            font-weight: bold;
+            margin-top: 20px;
+            border-radius: 4px 4px 0 0;
+        }
+        
+        .module-table-preview {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .module-table-preview th, .module-table-preview td {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            text-align: left;
+            font-size: 10pt;
+        }
+        
+        .module-table-preview th {
+            background: var(--ohs-light-blue);
+            color: white;
+            font-size: 10pt;
+        }
+        
+        .summary-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid var(--ohs-blue);
+        }
+        
+        .signature-area {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 2px solid var(--ohs-blue);
+        }
+        
+        .signature-box {
+            text-align: center;
+            width: 200px;
+        }
+        
+        .signature-image {
+            height: 40px;
+            max-width: 100%;
+            object-fit: contain;
+            margin: 5px 0;
+        }
+        
+        .seal-image {
+            max-width: 100px;
+            max-height: 100px;
+            object-fit: contain;
+            margin-top: 10px;
+        }
+        
+        .signature-label {
+            font-weight: bold;
+            color: var(--ohs-blue);
+            margin-top: 10px;
+            font-size: 10pt;
+        }
+
+        .signature-box div {
+            font-size: 10pt;
+        }
+
+        .summary-section .info-label {
+            font-size: 10pt;
+        }
+
+        .summary-section .info-group div {
+            font-size: 10pt;
+        }
+
+        .grading-interpretations {
+            margin-top: 40px;
+            page-break-inside: avoid;
+        }
+
+        .grading-interpretations h3 {
+            color: var(--ohs-blue);
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--ohs-light-gray);
+        }
+        
+        .actions-section {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .image-preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .image-preview {
+            width: 80px;
+            height: 80px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f9f9f9;
+        }
+        
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        @media (max-width: 1024px) {
+            .form-row-4 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            .header {
+                padding: 1.5rem;
+            }
+            .header h1 {
+                font-size: 2rem;
+            }
+            .form-row-2, .form-row-3, .form-row-4 {
+                grid-template-columns: 1fr;
+            }
+            
+            .student-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .transcript-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+            
+            .signature-area {
+                flex-direction: column;
+                align-items: center;
+                gap: 30px;
+            }
+            
+            .user-status {
+                position: static;
+                flex-direction: column;
+                gap: 10px;
+                margin-top: 15px;
+            }
+            .user-info {
+                padding: 6px 12px;
+            }
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: var(--ohs-blue);
+            border-radius: 8px;
+            color: white;
+            box-shadow: var(--shadow-lg);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .toast.success {
+            border-left: 4px solid #28a745;
+        }
+        
+        .toast.error {
+            border-left: 4px solid #dc3545;
+        }
+
+        .image-upload-input {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .image-upload-input:hover {
+            border-color: var(--ohs-blue);
+        }
+        
+        /* Login screen */
+        .login-container {
+            max-width: 500px;
+            margin: 50px auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+        
+        .login-header {
+            background: linear-gradient(135deg, var(--ohs-blue), var(--ohs-light-blue));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+        
+        .login-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: var(--ohs-gold);
+        }
+        
+        .login-form {
+            padding: 30px;
+        }
+        
+        .form-group-login {
+            margin-bottom: 20px;
+        }
+        
+        .form-group-login label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--ohs-blue);
+        }
+        
+        .form-group-login input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--ohs-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .login-btn:hover {
+            background: #0d2444;
+        }
+        
+        .login-footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+        
+        .login-footer a {
+            color: var(--ohs-blue);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .status-notice {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 0.95rem;
+        }
+        
+        .status-notice i {
+            color: #d4af37;
+            margin-right: 10px;
+        }
+        
+        .requests-list {
+            margin-top: 20px;
+        }
+        
+        .request-item {
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: white;
+        }
+        
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .request-title {
+            font-weight: 600;
+            color: var(--ohs-blue);
+        }
+        
+        .request-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .request-meta {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .request-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .ai-charge-notice {
+            color: #856404;
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 8px 12px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* AI Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 550px;
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.3s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--ohs-light-gray);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .modal-header h2 {
+            color: var(--ohs-blue);
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        .modal-body .form-group {
+            margin-bottom: 15px;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+            border-top: 1px solid var(--ohs-light-gray);
+            padding-top: 15px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="login-screen" class="login-container">
+        <div class="login-header">
+            <h1><i class="fas fa-graduation-cap"></i> Oxford Home Study</h1>
+            <p>Transcript Generator System</p>
+        </div>
+        
+        <form id="login-form" class="login-form">
+            <div class="form-group-login">
+                <label for="login-email"><i class="fas fa-envelope"></i> Email Address</label>
+                <input type="email" id="login-email" placeholder="your@email.com" required>
+            </div>
+            
+            <div class="form-group-login">
+                <label for="login-password"><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="login-password" placeholder="••••••••" required>
+            </div>
+            
+            <button type="submit" class="login-btn">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+            </button>
+        </form>
+        
+        <div class="login-footer">
+            <p>Don't have an account? <a href="#" id="show-register-link">Register here</a></p>
+        </div>
+    </div>
+
+    <div id="register-screen" class="login-container" style="display:none;">
+        <div class="login-header">
+            <h1><i class="fas fa-user-plus"></i> Create Account</h1>
+            <p>Transcript Generator System</p>
+        </div>
+        
+        <form id="register-form" class="login-form">
+            <div class="form-group-login">
+                <label for="register-name"><i class="fas fa-user"></i> Full Name</label>
+                <input type="text" id="register-name" placeholder="Your Name" required>
+            </div>
+            <div class="form-group-login">
+                <label for="register-email"><i class="fas fa-envelope"></i> Email Address</label>
+                <input type="email" id="register-email" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group-login">
+                <label for="register-password"><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="register-password" placeholder="••••••••" required>
+            </div>
+            <div class="form-group-login">
+                <label for="register-confirm-password"><i class="fas fa-lock"></i> Confirm Password</label>
+                <input type="password" id="register-confirm-password" placeholder="••••••••" required>
+            </div>
+            
+            <button type="submit" class="login-btn">
+                <i class="fas fa-check"></i> Create Account
+            </button>
+        </form>
+        
+        <div class="login-footer">
+            <p>Already have an account? <a href="#" class="show-login-link">Sign In</a></p>
+        </div>
+    </div>
+    
+    <div id="ai-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-magic"></i> Generate with AI</h2>
+                <button class="close-modal" id="ai-modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Student Name</label>
+                    <input id="ai-student-name" type="text" placeholder="e.g., Emma Thompson">
+                </div>
+                <div class="form-group">
+                    <label>Institution Name</label>
+                    <input id="ai-institution-name" type="text" placeholder="e.g., Oxford Home Study">
+                </div>
+                <div class="form-group">
+                    <label>Course Type</label>
+                    <select id="ai-course-type">
+                        <option value="Diploma">Diploma</option>
+                        <option value="Certificate">Certificate</option>
+                        <option value="Bachelor">Bachelor's Degree</option>
+                        <option value="Master">Master's Degree</option>
+                        <option value="Doctorate">Doctorate</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Specific Course Name (e.g., Business Administration)</label>
+                    <input id="ai-course-name" type="text" placeholder="e.g., Business Administration">
+                </div>
+                <div class="form-group">
+                    <label>Start Year</label>
+                    <input id="ai-start-year" type="number" placeholder="e.g., 2023" min="1900" max="2100">
+                </div>
+                <div class="form-group">
+                    <label>End Year</label>
+                    <input id="ai-end-year" type="number" placeholder="e.g., 2025" min="1900" max="2100">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="ai-modal-cancel-btn">Cancel</button>
+                <button class="btn btn-ai" id="ai-modal-generate-btn">Generate</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="app-container" style="display: none;">
+        <div class="container">
+            <div class="header">
+                <h1>Oxford Home Study Transcript Generator</h1>
+                <p>Create professional academic transcripts in the official Oxford Home Study style</p>
+                
+                <div class="user-status">
+                    <div class="user-info">
+                        <div class="user-avatar" id="user-avatar">U</div>
+                        <div class="user-email" id="user-email">user@example.com</div>
+                    </div>
+                    <button class="btn btn-logout" id="admin-dashboard-btn" style="display: none;">
+                        <i class="fas fa-user-shield"></i> Admin
+                    </button>
+                    <button class="btn btn-logout" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <div class="input-section">
+                    <div class="section-title">
+                        <i>📋</i>
+                        <h2>Student & Institution Information</h2>
+                    </div>
+                    
+                    <div class="form-grid form-row-3">
+                        <div class="form-group">
+                            <label>Institution Name</label>
+                            <input id="instName" placeholder="Oxford Home Study" value="Oxford Home Study"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Campus Address</label>
+                            <input id="instAddr" placeholder="Oxford, United Kingdom" value="Oxford, United Kingdom"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Information</label>
+                            <input id="instContact" placeholder="Tel: +44 1865 123456" value="Tel: +44 1865 123456"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input id="instEmail" placeholder="info@ohs.com" value="info@ohs.com"/>
+                        </div>
+                    </div>
+                    
+                    <div class="form-grid form-row-4" style="margin-top: 1.5rem;">
+                        <div class="form-group">
+                            <label>Student Name</label>
+                            <input id="studentName" placeholder="Full Name" value="Emma Thompson"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Student Number</label>
+                            <input id="studentNumber" placeholder="e.g. OHS202500123" value="OHS20250119"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Date of Birth</label>
+                            <input id="dob" type="date" value="1995-04-15"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Programme</label>
+                            <input id="programme" placeholder="e.g. Bachelor of Science" value="Bachelor of Business Administration"/>
+                        </div>
+                    </div>
+                    
+                    <div class="form-grid form-row-3" style="margin-top: 1.5rem;">
+                        <div class="form-group">
+                            <label>Study Period</label>
+                            <input id="period" placeholder="e.g. 2023 – 2025" value="2023 – 2025"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Issue Date</label>
+                            <input id="issueDate" type="date" value="2025-06-21"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Registrar Name</label>
+                            <input id="registrar" placeholder="Registrar" value="Dr. James Wilson"/>
+                        </div>
+                    </div>
+
+                    <div class="section-title" style="margin-top: 30px;">
+                        <i>🖼️</i>
+                        <h2>Custom Images</h2>
+                    </div>
+                    <div class="form-grid form-row-3">
+                        <div class="form-group">
+                            <label>Institution Logo</label>
+                            <input type="file" id="logoUpload" accept="image/*" class="image-upload-input">
+                            <div class="image-preview-container">
+                                <div class="image-preview"><img id="logoPreview" src="" alt="Logo Preview"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Registrar Signature</label>
+                            <input type="file" id="signatureUpload" accept="image/*" class="image-upload-input">
+                            <div class="image-preview-container">
+                                <div class="image-preview"><img id="signaturePreview" src="" alt="Signature Preview"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>University Seal</label>
+                            <input type="file" id="sealUpload" accept="image/*" class="image-upload-input">
+                            <div class="image-preview-container">
+                                <div class="image-preview"><img id="sealPreview" src="" alt="Seal Preview"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-grid form-row-2" style="margin-top: 1.5rem;">
+                        <div class="form-group">
+                            <label>Degree Type</label>
+                            <select id="degreeType">
+                                <option value="Diploma">Diploma</option>
+                                <option value="Bachelor" selected>Bachelor</option>
+                                <option value="Master">Master</option>
+                                <option value="Doctorate">Doctorate</option>
+                                <option value="Certificate">Certificate</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Language of Instruction</label>
+                            <select id="language">
+                                <option value="English" selected>English</option>
+                                <option value="French">French</option>
+                                <option value="Spanish">Spanish</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="section-title" style="margin-top: 30px;">
+                        <i>🎓</i>
+                        <h2>Academic Years & Modules</h2>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" id="sampleBtn">
+                            <i class="fas fa-file"></i> Load Sample
+                        </button>
+                        <button class="btn btn-success" id="renderBtn">
+                            <i class="fas fa-eye"></i> Preview Transcript
+                        </button>
+                        <button class="btn btn-ai" id="aiGenerateBtn">
+                            <i class="fas fa-magic"></i> ✨ Generate with AI
+                        </button>
+                    </div>
+                    
+                    <div id="yearsHost" style="margin-top: 20px;"></div>
+                    
+                    <div class="status-notice">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Important:</strong> After requesting your transcript, it will be sent to the registrar for approval. 
+                        You'll receive a notification when it's ready for download.
+                    </div>
+                    
+                    <div class="btn-group" style="margin-top: 20px;">
+                        <button class="btn btn-primary" id="requestBtn">
+                            <i class="fas fa-paper-plane"></i> Request Transcript
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="preview-section">
+                    <div class="section-title">
+                        <i>👁️</i>
+                        <h2>Transcript Preview</h2>
+                        <button class="btn btn-secondary" id="edit-transcript-btn" style="display: none; margin-left: auto;">
+                            <i class="fas fa-pencil-alt"></i> Edit
+                        </button>
+                    </div>
+                    
+                    <div id="pdf-area" class="pdf-preview">
+                        <div class="transcript-header">
+                            <div class="ohs-logo">
+                                <img id="txLogoImage" src="" alt="Logo">
+                            </div>
+                            <div class="institution-info">
+                                <h2 id="txInstName">Oxford Home Study</h2>
+                                <p id="txInstAddr">Oxford, United Kingdom</p>
+                                <p id="txInstContact">Tel: +44 1865 123456</p>
+                                <p id="txInstEmail">info@ohs.com</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: bold; margin-bottom: 5px;">Date Issued:</div>
+                                <div id="txIssue">21 June 2025</div>
+                            </div>
+                        </div>
+                        
+                        <div class="transcript-title">
+                            <h1>Official Academic Transcript</h1>
+                        </div>
+                        
+                        <div class="student-info">
+                            <div>
+                                <div class="info-group">
+                                    <div class="info-label">Student Name:</div>
+                                    <div id="txStudentName">Emma Thompson</div>
+                                </div>
+                                <div class="info-group">
+                                    <div class="info-label">Student Number:</div>
+                                    <div id="txStudentNumber">OHS20250119</div>
+                                </div>
+                                <div class="info-group">
+                                    <div class="info-label">Date of Birth:</div>
+                                    <div id="txDob">15 April 1995</div>
+                                </div>
+                                <div class="info-group">
+                                    <div class="info-label">Programme:</div>
+                                    <div id="txProgramme">Bachelor of Business Administration</div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="info-group">
+                                    <div class="info-label">Degree Type:</div>
+                                    <div id="txDegreeType">Bachelor</div>
+                                </div>
+                                <div class="info-group">
+                                    <div class="info-label">Language:</div>
+                                    <div id="txLanguage">English</div>
+                                </div>
+                                <div class="info-group">
+                                    <div class="info-label">Study Period:</div>
+                                    <div id="txPeriod">2023 – 2025</div>
+                                </div>
+                                <div class="info-group">
+                                    <div class="info-label">Overall Grade:</div>
+                                    <div id="txOverallGrade">A</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="academic-years" id="txYears">
+                            <!-- Year content will be generated here -->
+                        </div>
+                        
+                        <div class="summary-section">
+                            <div class="info-group">
+                                <div class="info-label">Total Credits:</div>
+                                <div>120</div>
+                            </div>
+                            <div class="info-group">
+                                <div class="info-label">Overall Percentage:</div>
+                                <div id="txOverallPct">78.5%</div>
+                            </div>
+                            <div class="info-group">
+                                <div class="info-label">Degree Classification:</div>
+                                <div>First Class Honors</div>
+                            </div>
+                        </div>
+                        
+                        <div class="signature-area">
+                            <div class="signature-box">
+                                <img id="txSignatureImage" src="" alt="Signature" class="signature-image">
+                                <div class="signature-label">Registrar's Signature</div>
+                                <div id="txRegistrar">Dr. James Wilson</div>
+                            </div>
+                            <div class="signature-box">
+                                <div>_________________________</div>
+                                <div class="signature-label">Date</div>
+                                <div id="txSignatureDate">21 June 2025</div>
+                            </div>
+                            <div class="signature-box">
+                                <img id="txSealImage" src="" alt="Seal" class="seal-image">
+                                <div class="signature-label">UNIVERSITY SEAL</div>
+                            </div>
+                        </div>
+
+                        <div class="grading-interpretations">
+                            <h3>Grading Interpretations</h3>
+                            <table class="module-table-preview">
+                                <thead>
+                                    <tr>
+                                        <th>Grade</th>
+                                        <th>Scale</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>A+</td><td>85-100%</td><td>High Distinction</td></tr>
+                                    <tr><td>A</td><td>75-84%</td><td>Distinction</td></tr>
+                                    <tr><td>B+</td><td>70-74%</td><td>High Credit</td></tr>
+                                    <tr><td>B</td><td>65-69%</td><td>Credit</td></tr>
+                                    <tr><td>C+</td><td>60-64%</td><td>High Pass</td></tr>
+                                    <tr><td>C</td><td>55-59%</td><td>Satisfactory Pass</td></tr>
+                                    <tr><td>C-</td><td>50-54%</td><td>Bare Pass</td></tr>
+                                    <tr><td>D</td><td>45-49%</td><td>Marginal Failure</td></tr>
+                                    <tr><td>E</td><td>40-44%</td><td>Failure</td></tr>
+                                    <tr><td>F</td><td>0-39%</td><td>Undoubted Failure</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="requests-list" id="requests-list">
+                        <h3><i class="fas fa-history"></i> My Transcript Requests</h3>
+                        <!-- User requests will be loaded here -->
+                    </div>
+                    <div class="requests-list" id="admin-dashboard" style="display: none;">
+                        <h3><i class="fas fa-user-shield"></i> Admin Dashboard</h3>
+                        <!-- Admin requests will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const loginScreen = document.getElementById('login-screen');
+        const registerScreen = document.getElementById('register-screen');
+        const appContainer = document.getElementById('app-container');
+        const logoutBtn = document.getElementById('logout-btn');
+        const userEmail = document.getElementById('user-email');
+        const userAvatar = document.getElementById('user-avatar');
+        const requestBtn = document.getElementById('requestBtn');
+        
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCvWuTrYIjZErAnM_IMLez6_4rWEOxvaV8",
+            authDomain: "transcript-fd3fc.firebaseapp.com",
+            projectId: "transcript-fd3fc",
+            storageBucket: "transcript-fd3fc.appspot.com",
+            messagingSenderId: "824449535248",
+            appId: "1:824449535248:web:61ecd5710cc805f6fea995",
+            measurementId: "G-R8SGZBBZ74"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // Auth state listener
+        auth.onAuthStateChanged(user => {
+            const adminDashboard = document.getElementById('admin-dashboard');
+            if (user) {
+                // User is signed in
+                loginScreen.style.display = 'none';
+                registerScreen.style.display = 'none';
+                appContainer.style.display = 'block';
+                
+                db.collection('users').doc(user.uid).get().then(doc => {
+                    const userData = doc.data();
+                    const name = userData ? userData.name : user.email;
+                    userEmail.textContent = name;
+                    userAvatar.textContent = name.charAt(0).toUpperCase();
+
+                    const adminBtn = document.getElementById('admin-dashboard-btn');
+                    if (userData && userData.role === 'admin') {
+                        adminBtn.style.display = 'inline-flex';
+                        adminDashboard.style.display = 'block';
+                        loadAdminRequests();
+                    } else {
+                        adminBtn.style.display = 'none';
+                        adminDashboard.style.display = 'none';
+                    }
+                });
+                
+                // Initialize the app
+                initApp();
+                showToast(`Welcome back!`, 'success');
+
+            } else {
+                // User is signed out
+                loginScreen.style.display = 'block';
+                registerScreen.style.display = 'none';
+                appContainer.style.display = 'none';
+                adminDashboard.style.display = 'none';
+                document.getElementById('admin-dashboard-btn').style.display = 'none';
+            }
+        });
+        
+        let yearCounter = 0;
+
+        const academicRules = {
+            'Diploma': 2,
+            'Certificate': 1,
+            'Bachelor': 3,
+            'Master': 2,
+            'Doctorate': 3
+        };
+
+        function buildAcademicStructure(startYear, duration) {
+            const yearsHost = document.getElementById('yearsHost');
+            yearsHost.innerHTML = '';
+            yearCounter = 0;
+
+            // Use the provided startYear and duration
+            // If they are not provided, fall back to the old logic for non-AI use cases.
+            if (startYear && duration) {
+                for (let i = 0; i < duration; i++) {
+                    addYear(String(startYear + i));
+                }
+            } else {
+                // Fallback for initApp and degreeType change
+                const degreeType = document.getElementById('degreeType').value;
+                const years = academicRules[degreeType] || 2;
+                const defaultStartYear = new Date().getFullYear();
+                for (let i = 0; i < years; i++) {
+                    addYear(String(defaultStartYear + i));
+                }
+            }
+        }
+
+        // Initialize the app after login
+        function initApp() {
+            // Build initial structure based on default selection
+            buildAcademicStructure();
+            
+            // Set up image uploads
+            setupImageUploads();
+            
+            // Render initial preview
+            renderPreview();
+            
+            // Setup event listeners for app
+            setupAppEventListeners();
+            
+            // Generate barcode
+            generateBarcode();
+
+            // Load user requests
+            loadUserRequests();
+        }
+        
+        // Setup app event listeners
+        function setupAppEventListeners() {
+            // Logout button
+            if (logoutBtn && !logoutBtn.hasAttribute('data-listener-set')) {
+                logoutBtn.addEventListener('click', () => {
+                    auth.signOut().then(() => {
+                        showToast('You have been logged out', 'success');
+                    });
+                });
+                logoutBtn.setAttribute('data-listener-set', 'true');
+            }
+            
+            // Request transcript button
+            if (requestBtn && !requestBtn.hasAttribute('data-listener-set')) {
+                requestBtn.addEventListener('click', () => {
+                    submitTranscriptRequest();
+                });
+                requestBtn.setAttribute('data-listener-set', 'true');
+            }
+            
+            // Other buttons
+            const addYearBtn = document.getElementById('addYearBtn');
+            if (addYearBtn && !addYearBtn.hasAttribute('data-listener-set')) {
+                addYearBtn.addEventListener('click', () => addYear(String(new Date().getFullYear())));
+                addYearBtn.setAttribute('data-listener-set', 'true');
+            }
+            
+            const sampleBtn = document.getElementById('sampleBtn');
+            if (sampleBtn && !sampleBtn.hasAttribute('data-listener-set')) {
+                sampleBtn.addEventListener('click', loadSampleData);
+                sampleBtn.setAttribute('data-listener-set', 'true');
+            }
+            
+            const degreeTypeSelect = document.getElementById('degreeType');
+            if (degreeTypeSelect && !degreeTypeSelect.hasAttribute('data-listener-set')) {
+                degreeTypeSelect.addEventListener('change', buildAcademicStructure);
+                degreeTypeSelect.setAttribute('data-listener-set', 'true');
+            }
+
+            const renderBtn = document.getElementById('renderBtn');
+            if (renderBtn && !renderBtn.hasAttribute('data-listener-set')) {
+                renderBtn.addEventListener('click', renderPreview);
+                renderBtn.setAttribute('data-listener-set', 'true');
+            }
+
+            const adminBtn = document.getElementById('admin-dashboard-btn');
+            if (adminBtn && !adminBtn.hasAttribute('data-listener-set')) {
+                adminBtn.addEventListener('click', () => {
+                    const adminDashboard = document.getElementById('admin-dashboard');
+                    // Toggle visibility and scroll to it
+                    if (adminDashboard.style.display === 'none') {
+                        adminDashboard.style.display = 'block';
+                        adminDashboard.scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                        adminDashboard.style.display = 'none';
+                    }
+                });
+                adminBtn.setAttribute('data-listener-set', 'true');
+            }
+
+            // AI Modal Listeners
+            const aiBtn = document.getElementById('aiGenerateBtn');
+            const aiModal = document.getElementById('ai-modal');
+            const closeModalBtn = document.getElementById('ai-modal-close-btn');
+            const cancelModalBtn = document.getElementById('ai-modal-cancel-btn');
+
+            if (aiBtn && !aiBtn.hasAttribute('data-listener-set')) {
+                aiBtn.addEventListener('click', () => {
+                    // Pre-fill modal with existing form data if available
+                    document.getElementById('ai-student-name').value = document.getElementById('studentName').value;
+                    document.getElementById('ai-institution-name').value = document.getElementById('instName').value;
+                    document.getElementById('ai-course-name').value = document.getElementById('programme').value;
+                    aiModal.style.display = 'flex';
+                });
+                aiBtn.setAttribute('data-listener-set', 'true');
+            }
+
+            const closeModal = () => aiModal.style.display = 'none';
+
+            if (closeModalBtn && !closeModalBtn.hasAttribute('data-listener-set')) {
+                closeModalBtn.addEventListener('click', closeModal);
+                closeModalBtn.setAttribute('data-listener-set', 'true');
+            }
+            if (cancelModalBtn && !cancelModalBtn.hasAttribute('data-listener-set')) {
+                cancelModalBtn.addEventListener('click', closeModal);
+                cancelModalBtn.setAttribute('data-listener-set', 'true');
+            }
+
+            const editBtn = document.getElementById('edit-transcript-btn');
+            if (editBtn && !editBtn.hasAttribute('data-listener-set')) {
+                editBtn.addEventListener('click', () => {
+                    document.querySelector('.input-section').style.display = 'block';
+                    editBtn.style.display = 'none';
+                });
+                editBtn.setAttribute('data-listener-set', 'true');
+            }
+
+            const generateBtn = document.getElementById('ai-modal-generate-btn');
+            if (generateBtn && !generateBtn.hasAttribute('data-listener-set')) {
+                generateBtn.addEventListener('click', () => {
+                    if (!confirm("Using the AI feature will add a $7 charge to your account. Do you want to proceed?")) {
+                        return;
+                    }
+                    const studentName = document.getElementById('ai-student-name').value;
+                    const instName = document.getElementById('ai-institution-name').value;
+                    const courseType = document.getElementById('ai-course-type').value;
+                    const courseName = document.getElementById('ai-course-name').value;
+                    const startYear = document.getElementById('ai-start-year').value;
+                    const endYear = document.getElementById('ai-end-year').value;
+                    
+                    // Update main form
+                    document.getElementById('studentName').value = studentName;
+                    document.getElementById('instName').value = instName;
+                    document.getElementById('programme').value = `${courseType} in ${courseName}`;
+                    document.getElementById('degreeType').value = courseType;
+                    document.getElementById('period').value = `${startYear} – ${endYear}`;
+
+                    closeModal();
+                    generateTranscriptWithAI({ studentName, instName, courseType, courseName, startYear, endYear });
+                });
+                generateBtn.setAttribute('data-listener-set', 'true');
+            }
+        }
+
+        function submitTranscriptRequest() {
+            const user = auth.currentUser;
+            if (!user) {
+                showToast('You must be logged in to make a request.', 'error');
+                return;
+            }
+
+            const transcriptData = gatherData();
+            if (!transcriptData.studentName || !transcriptData.programme) {
+                showToast('Please fill in at least the Student Name and Programme.', 'error');
+                return;
+            }
+
+            db.collection('requests').add({
+                userId: user.uid,
+                userEmail: user.email,
+                transcriptData: transcriptData,
+                requestStatus: 'pending',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                showToast('Transcript request submitted for approval.', 'success');
+                loadUserRequests();
+            }).catch(error => {
+                showToast(`Request failed: ${error.message}`, 'error');
+            });
+        }
+
+        function loadUserRequests() {
+            const user = auth.currentUser;
+            if (!user) return;
+
+            const listEl = document.getElementById('requests-list');
+            listEl.innerHTML = `<h3><i class="fas fa-history"></i> My Transcript Requests</h3>`;
+
+            db.collection('requests')
+              .where('userId', '==', user.uid)
+              .orderBy('createdAt', 'desc')
+              .onSnapshot(querySnapshot => {
+                  if (querySnapshot.empty) {
+                      listEl.innerHTML = `<h3><i class="fas fa-history"></i> My Transcript Requests</h3><p>No requests found.</p>`;
+                      return;
+                  }
+                  listEl.innerHTML = `<h3><i class="fas fa-history"></i> My Transcript Requests</h3>`;
+                  querySnapshot.forEach(doc => {
+                      const request = doc.data();
+                      const requestId = doc.id;
+                      const item = document.createElement('div');
+                      item.className = 'request-item';
+
+                      let actions = '';
+                      if (request.requestStatus === 'approved') {
+                          actions = `<div class="request-actions">
+                                       <button class="btn btn-primary" onclick="downloadTranscript('${requestId}')">
+                                           <i class="fas fa-download"></i> Download PDF
+                                       </button>
+                                     </div>`;
+                      }
+
+                      item.innerHTML = `
+                          <div class="request-header">
+                              <div class="request-title">${request.transcriptData.studentName} - ${request.transcriptData.programme}</div>
+                              <div class="request-status status-${request.requestStatus}">${request.requestStatus}</div>
+                          </div>
+                          <div class="request-meta">
+                              <div><i class="fas fa-calendar"></i> Submitted: ${request.createdAt ? request.createdAt.toDate().toLocaleDateString() : 'pending...'}</div>
+                          </div>
+                          ${actions}
+                      `;
+                      listEl.appendChild(item);
+                  });
+              }, error => {
+                  console.error("Error loading user requests: ", error);
+                  listEl.innerHTML += '<p>Error loading requests.</p>';
+              });
+        }
+
+        function loadAdminRequests() {
+            const listEl = document.getElementById('admin-dashboard');
+            listEl.innerHTML = `<h3><i class="fas fa-user-shield"></i> Admin Dashboard</h3>`;
+
+            db.collection('requests')
+              .where('requestStatus', '==', 'pending')
+              .orderBy('createdAt', 'desc')
+              .onSnapshot(querySnapshot => {
+                  if (querySnapshot.empty) {
+                      listEl.innerHTML = `<h3><i class="fas fa-user-shield"></i> Admin Dashboard</h3><p>No pending requests.</p>`;
+                      return;
+                  }
+                  listEl.innerHTML = `<h3><i class="fas fa-user-shield"></i> Admin Dashboard</h3>`;
+                  querySnapshot.forEach(doc => {
+                      const request = doc.data();
+                      const requestId = doc.id;
+                      const item = document.createElement('div');
+                      item.className = 'request-item';
+
+                      item.innerHTML = `
+                          <div class="request-header">
+                              <div class="request-title">${request.transcriptData.studentName} - ${request.transcriptData.programme}</div>
+                              <div class="request-status status-pending">Pending</div>
+                          </div>
+                          <div class="request-meta">
+                              <div><i class="fas fa-user"></i> User: ${request.userEmail}</div>
+                              <div><i class="fas fa-calendar"></i> Submitted: ${request.createdAt ? request.createdAt.toDate().toLocaleDateString() : 'pending...'}</div>
+                          </div>
+                          <div class="request-actions">
+                              <button class="btn btn-success" onclick="approveRequest('${requestId}')">Approve</button>
+                              <button class="btn" onclick="rejectRequest('${requestId}')">Reject</button>
+                          </div>
+                          ${request.aiUsageCharge ? `<div class="ai-charge-notice"><i class="fas fa-dollar-sign"></i> AI Used: Add $${request.aiUsageCharge} to invoice.</div>` : ''}
+                      `;
+                      listEl.appendChild(item);
+                  });
+              }, error => {
+                  console.error("Error loading admin requests: ", error);
+                  listEl.innerHTML += '<p>Error loading requests.</p>';
+              });
+        }
+
+        window.approveRequest = function(id) {
+            db.collection('requests').doc(id).update({ requestStatus: 'approved' })
+              .then(() => {
+                  showToast('Request approved.', 'success');
+              });
+        }
+
+        window.rejectRequest = function(id) {
+            db.collection('requests').doc(id).update({ requestStatus: 'rejected' })
+              .then(() => {
+                  showToast('Request rejected.', 'success');
+              });
+        }
+
+        let aiUsed = false; // Flag to track AI usage for billing
+
+        const GEMINI_API_KEY = 'AIzaSyBhKyY5562dKL1ZCMUeOAgyeEdptHA0mws';
+
+        async function generateTranscriptWithAI(options) {
+            const { studentName, instName, courseType, courseName, startYear, endYear } = options;
+
+            // Validation
+            if (!courseName || !startYear || !endYear) {
+                showToast('Please fill in all fields in the AI generator, including Start and End Year.', 'error');
+                return;
+            }
+            const start = parseInt(startYear, 10);
+            const end = parseInt(endYear, 10);
+            if (isNaN(start) || isNaN(end) || end < start) {
+                showToast('Please enter valid Start and End Years.', 'error');
+                return;
+            }
+            const duration = end - start + 1;
+
+            const aiBtn = document.getElementById('aiGenerateBtn');
+            aiBtn.disabled = true;
+            aiBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Generating...`;
+
+            const prompt = `Generate a realistic and detailed list of modules for a ${duration}-year ${courseType} in ${courseName} at an institution like ${instName}. The student's name is ${studentName}. Return the response as a single, minified JSON array. Each object in the array should represent a module and have the following keys: "year" (integer, from 1 to ${duration}), "semester" (integer, 1 or 2), "code" (string, e.g., "BM101"), "title" (string), "credits" (integer, between 5 and 15), and "percent" (integer, a realistic score between 50 and 95). Distribute the modules evenly across the semesters.`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${GEMINI_API_KEY}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }]
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(`API request failed: ${errorData.error.message}`);
+                }
+
+                const data = await response.json();
+
+                if (!data.candidates || data.candidates.length === 0 || !data.candidates[0].content || !data.candidates[0].content.parts) {
+                    throw new Error("AI returned an empty or invalid response.");
+                }
+                
+                const text = data.candidates[0].content.parts[0].text;
+                
+                const jsonMatch = text.match(/```json\s*([\s\S]*?)\s*```/);
+                const jsonString = jsonMatch ? jsonMatch[1].trim() : text.trim();
+
+                let modules;
+                try {
+                    modules = JSON.parse(jsonString);
+                } catch (e) {
+                    throw new Error("AI returned invalid JSON. Please try again.");
+                }
+
+                if (!Array.isArray(modules) || modules.length === 0) {
+                    throw new Error("AI returned no course modules. Please try a different or less specific course name.");
+                }
+
+                buildAcademicStructure(start, duration);
+
+                const yearsHost = document.getElementById('yearsHost');
+                modules.forEach(m => {
+                    const year = m.year || 1;
+                    const semester = m.semester || 1;
+                    const yearBox = yearsHost.querySelector(`#year_${year}`);
+                    if (yearBox) {
+                        const semesterBox = yearBox.querySelectorAll('.semester-section')[semester - 1];
+                        if (semesterBox) {
+                            const tbody = semesterBox.querySelector('tbody');
+                            addModule(tbody);
+                            const r = tbody.rows[tbody.rows.length - 1];
+                            r.cells[0].querySelector('input').value = m.code || '';
+                            r.cells[1].querySelector('input').value = m.title || '';
+                            r.cells[2].querySelector('input').value = m.credits || 0;
+                            
+                            const pctInput = r.cells[3].querySelector('input');
+                            pctInput.value = m.percent || 0;
+                            pctInput.dispatchEvent(new Event('input'));
+                        }
+                    }
+                });
+
+                showToast('Transcript generated successfully!', 'success');
+                renderPreview();
+                
+                aiUsed = true;
+                showToast('AI generation successful! A $7 charge will be noted on this transcript request.', 'info');
+
+
+            } catch (error) {
+                console.error('Error calling Gemini API:', error);
+                showToast(`AI Generation Failed: ${error.message}`, 'error');
+            } finally {
+                aiBtn.disabled = false;
+                aiBtn.innerHTML = `<i class="fas fa-magic"></i> ✨ Generate with AI`;
+            }
+        }
+
+        window.downloadTranscript = function(id) {
+            db.collection('requests').doc(id).get().then(doc => {
+                if (!doc.exists) {
+                    showToast('Request not found.', 'error');
+                    return;
+                }
+                const request = doc.data();
+                if (request.requestStatus !== 'approved') {
+                    showToast('This request is not approved for download.', 'error');
+                    return;
+                }
+                // Populate form with saved data
+                populateForm(request.transcriptData);
+                // Render preview
+                renderPreview();
+                // Trigger download
+                setTimeout(() => {
+                    generatePDF(request.transcriptData.studentName);
+                    showToast('Transcript download started!', 'success');
+                }, 500);
+            });
+        }
+        
+        function populateForm(data) {
+            document.getElementById('instName').value = data.instName || '';
+            document.getElementById('instAddr').value = data.instAddr || '';
+            document.getElementById('instContact').value = data.instContact || '';
+            document.getElementById('instEmail').value = data.instEmail || '';
+            document.getElementById('studentName').value = data.studentName || '';
+            document.getElementById('studentNumber').value = data.studentNumber || '';
+            document.getElementById('dob').value = data.dob || '';
+            document.getElementById('programme').value = data.programme || '';
+            document.getElementById('degreeType').value = data.degreeType || 'Bachelor';
+            document.getElementById('language').value = data.language || 'English';
+            document.getElementById('period').value = data.period || '';
+            document.getElementById('issueDate').value = data.issueDate || '';
+            document.getElementById('registrar').value = data.registrar || '';
+            
+            const yearsHost = document.getElementById('yearsHost');
+            yearsHost.innerHTML = '';
+            yearCounter = 0;
+            
+            if (data.years) {
+                data.years.forEach(y => {
+                    addYear(y.year);
+                    const yearBox = yearsHost.querySelector(`#year_${yearCounter}`);
+                    
+                    if (yearBox && y.semesters) {
+                        y.semesters.forEach((s, semIdx) => {
+                            const semesterBox = yearBox.querySelectorAll('.semester-section')[semIdx];
+                            if (semesterBox) {
+                                const tbody = semesterBox.querySelector('tbody');
+                                tbody.innerHTML = '';
+                                
+                                if (s.modules) {
+                                    s.modules.forEach(m => {
+                                        addModule(tbody);
+                                        const r = tbody.rows[tbody.rows.length - 1];
+                                        r.cells[0].querySelector('input').value = m.code || '';
+                                        r.cells[1].querySelector('input').value = m.title || '';
+                                        r.cells[2].querySelector('input').value = m.credits || 0;
+                                        
+                                        const pctInput = r.cells[3].querySelector('input');
+                                        pctInput.value = m.percent || 0;
+                                        pctInput.dispatchEvent(new Event('input'));
+                                    });
+                                }
+                            }
+                        });
+                    }
+                });
+            }
+        }
+        
+        // Load sample data
+        function loadSampleData() {
+            document.getElementById('instName').value = 'Oxford Home Study';
+            document.getElementById('instAddr').value = 'Oxford, United Kingdom';
+            document.getElementById('instContact').value = 'Tel: +44 1865 123456';
+            document.getElementById('instEmail').value = 'info@ohs.com';
+            document.getElementById('studentName').value = 'Emma Thompson';
+            document.getElementById('studentNumber').value = 'OHS20250119';
+            document.getElementById('dob').value = '1995-04-15';
+            document.getElementById('programme').value = 'Bachelor of Business Administration';
+            document.getElementById('degreeType').value = 'Bachelor';
+            document.getElementById('language').value = 'English';
+            document.getElementById('period').value = '2023 – 2025';
+            document.getElementById('issueDate').value = '2025-06-21';
+            document.getElementById('registrar').value = 'Dr. James Wilson';
+            
+            // Clear years
+            const yearsHost = document.getElementById('yearsHost');
+            yearsHost.innerHTML = '';
+            yearCounter = 0;
+            
+            // Add Year 1
+            addYear('2023');
+            const y1Body = yearsHost.querySelector('#year_1 tbody');
+            y1Body.innerHTML = '';
+            
+            const y1mods = [
+                ['BM101', 'Introduction to Business Management', 3, 78],
+                ['BM102', 'Principles of Marketing', 3, 72],
+                ['BM103', 'Business Finance', 3, 75],
+                ['BM104', 'Organizational Behaviour', 3, 68],
+                ['BM105', 'Business Law and Ethics', 3, 70],
+                ['BM106', 'Business Communication Skills', 3, 74]
+            ];
+            
+            y1mods.forEach(m => {
+                addModule(y1Body);
+                const r = y1Body.rows[y1Body.rows.length - 1];
+                r.cells[0].querySelector('input').value = m[0];
+                r.cells[1].querySelector('input').value = m[1];
+                r.cells[2].querySelector('input').value = m[2];
+                const pctInput = r.cells[3].querySelector('input');
+                pctInput.value = m[3];
+                pctInput.dispatchEvent(new Event('input'));
+            });
+            
+            // Add Year 2
+            addYear('2024');
+            const y2Body = yearsHost.querySelector('#year_2 tbody');
+            y2Body.innerHTML = '';
+            
+            const y2mods = [
+                ['BM201', 'Leadership and Team Management', 3, 76],
+                ['BM202', 'Operations Management', 3, 69],
+                ['BM203', 'Strategic Management', 3, 72],
+                ['BM204', 'Human Resource Management', 3, 77],
+                ['BM205', 'Business Information Systems', 3, 74],
+                ['BM206', 'Final Business Project', 6, 80]
+            ];
+            
+            y2mods.forEach(m => {
+                addModule(y2Body);
+                const r = y2Body.rows[y2Body.rows.length - 1];
+                r.cells[0].querySelector('input').value = m[0];
+                r.cells[1].querySelector('input').value = m[1];
+                r.cells[2].querySelector('input').value = m[2];
+                const pctInput = r.cells[3].querySelector('input');
+                pctInput.value = m[3];
+                pctInput.dispatchEvent(new Event('input'));
+            });
+            
+            showToast('Sample data loaded successfully!', 'success');
+            renderPreview();
+        }
+        
+        // Set up image uploads
+        function setupImageUploads() {
+            function setupImageUpload(inputId, previewId, dataUrlKey) {
+                const input = document.getElementById(inputId);
+                const preview = document.getElementById(previewId);
+                
+                if (!input || !preview) return;
+                
+                // Set initial preview
+                preview.src = window[dataUrlKey];
+
+                input.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (!file || !file.type.startsWith('image/')) {
+                        showToast('Please select a valid image file.', 'error');
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const dataURL = event.target.result;
+                        window[dataUrlKey] = dataURL;
+                        preview.src = dataURL;
+                        renderPreview();
+                        showToast('Image updated successfully!', 'success');
+                    };
+                    reader.onerror = () => {
+                        showToast('Error reading image file.', 'error');
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+            
+            setupImageUpload('logoUpload', 'logoPreview', 'logoDataURL');
+            setupImageUpload('signatureUpload', 'signaturePreview', 'signatureDataURL');
+            setupImageUpload('sealUpload', 'sealPreview', 'sealDataURL');
+        }
+        
+        // Utilities
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        function fmtDateISOToPretty(v) {
+            if (!v) return '—';
+            const d = new Date(v);
+            return d.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+        
+        function pctToLetter(p) {
+            if (p >= 85) return 'A+';
+            if (p >= 75) return 'A';
+            if (p >= 70) return 'B+';
+            if (p >= 65) return 'B';
+            if (p >= 60) return 'C+';
+            if (p >= 55) return 'C';
+            if (p >= 50) return 'C-';
+            if (p >= 45) return 'D';
+            if (p >= 40) return 'E';
+            return 'F';
+        }
+        
+        function letterToPct(grade) {
+            const mapping = {
+                'A+': 92.5, 'A': 79.5, 'B+': 72, 'B': 67,
+                'C+': 62, 'C': 57, 'C-': 52, 'D': 47, 'E': 42, 'F': 19.5
+            };
+            return mapping[grade] || 0;
+        }
+        
+        function computeOverall(years) {
+            let totalWeighted = 0, totalCredits = 0;
+            years.forEach(y => {
+                if (y.semesters) {
+                    y.semesters.forEach(s => {
+                        if (s.modules) {
+                            s.modules.forEach(m => {
+                                const pct = Number(m.percent) || 0;
+                                const cr = Number(m.credits) || 0;
+                                totalWeighted += pct * cr;
+                                totalCredits += cr;
+                            });
+                        }
+                    });
+                }
+            });
+            
+            const overallPct = totalCredits ? (totalWeighted / totalCredits) : 0;
+            return {
+                overallPct: Number(overallPct.toFixed(2)),
+                overallGrade: pctToLetter(overallPct),
+                totalCredits
+            };
+        }
+        
+        // Year/Module builder UI
+        
+        // Image data
+        var logoDataURL = 'https://res.cloudinary.com/dcdwezbt1/image/upload/v1755388036/logo_tflmox.svg';
+        var signatureDataURL = 'https://res.cloudinary.com/dcdwezbt1/image/upload/v1755388036/signature_e8pokg.svg';
+        var sealDataURL = 'https://res.cloudinary.com/dcdwezbt1/image/upload/v1755388040/seal_hvlf1e.svg';
+        var barcodeDataURL = '';
+
+        function generateBarcode() {
+            const canvas = document.createElement('canvas');
+            JsBarcode(canvas, "AUTHENTICITY verified.", {
+                format: "CODE128",
+                width: 2,
+                height: 40,
+                displayValue: false
+            });
+            barcodeDataURL = canvas.toDataURL("image/png");
+        }
+        
+        function addYear(yearNumber) {
+            yearCounter++;
+            const yId = `year_${yearCounter}`;
+            const yearBox = document.createElement('div');
+            yearBox.className = 'year-section';
+            yearBox.id = yId;
+            
+            const head = document.createElement('div');
+            head.className = 'year-header';
+            
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'year-title';
+            titleDiv.textContent = `Year ${yearNumber}`;
+            head.appendChild(titleDiv);
+            yearBox.appendChild(head);
+
+            // Add Semesters
+            for (let i = 1; i <= 2; i++) {
+                const semesterBox = document.createElement('div');
+                semesterBox.className = 'semester-section';
+                
+                const semHead = document.createElement('div');
+                semHead.className = 'semester-header';
+                
+                const semTitle = document.createElement('div');
+                semTitle.className = 'semester-title';
+                semTitle.textContent = `Semester ${i}`;
+                semHead.appendChild(semTitle);
+
+                const addModuleBtn = document.createElement('button');
+                addModuleBtn.className = 'btn btn-secondary';
+                addModuleBtn.innerHTML = '<i class="fas fa-plus"></i> Add Module';
+                semHead.appendChild(addModuleBtn);
+                
+                const table = document.createElement('table');
+                table.className = 'module-table';
+                const thead = document.createElement('thead');
+                thead.innerHTML = `<tr><th>Module Code</th><th>Module Title</th><th>Credits</th><th>Percentage</th><th>Grade</th><th>Action</th></tr>`;
+                const tbody = document.createElement('tbody');
+                table.appendChild(thead);
+                table.appendChild(tbody);
+
+                addModuleBtn.onclick = () => addModule(tbody);
+                
+                semesterBox.appendChild(semHead);
+                semesterBox.appendChild(table);
+                yearBox.appendChild(semesterBox);
+            }
+            
+            const yearsHost = document.getElementById('yearsHost');
+            yearsHost.appendChild(yearBox);
+        }
+        
+        function addModule(tbody) {
+            const tr = document.createElement('tr');
+            
+            const code = document.createElement('input');
+            code.placeholder = 'BM101';
+            
+            const title = document.createElement('input');
+            title.placeholder = 'Module title';
+            
+            const credits = document.createElement('input');
+            credits.type = 'number';
+            credits.min = '0';
+            credits.step = '1';
+            credits.placeholder = '3';
+            credits.value = '3';
+            
+            const percent = document.createElement('input');
+            percent.type = 'number';
+            percent.min = '0';
+            percent.max = '100';
+            percent.step = '0.1';
+            percent.placeholder = '75';
+            percent.value = '';
+            
+            const grades = ['A+', 'A', 'B+', 'B', 'C+', 'C', 'C-', 'D', 'E', 'F'];
+            const grade = document.createElement('select');
+            const emptyOption = document.createElement('option');
+            emptyOption.value = '';
+            emptyOption.textContent = '—';
+            grade.appendChild(emptyOption);
+            
+            grades.forEach(g => {
+                const option = document.createElement('option');
+                option.value = g;
+                option.textContent = g;
+                grade.appendChild(option);
+            });
+            
+            function updateGradeFromPct() {
+                const p = Number(percent.value);
+                grade.value = isFinite(p) ? pctToLetter(p) : '';
+            }
+            
+            function updatePctFromGrade() {
+                if (grade.value) {
+                    percent.value = letterToPct(grade.value);
+                }
+            }
+            
+            percent.addEventListener('input', updateGradeFromPct);
+            grade.addEventListener('input', updatePctFromGrade);
+            
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'remove-btn';
+            removeBtn.textContent = 'Remove';
+            removeBtn.onclick = () => tr.remove();
+            
+            const td1 = document.createElement('td');
+            td1.appendChild(code);
+            
+            const td2 = document.createElement('td');
+            td2.appendChild(title);
+            
+            const td3 = document.createElement('td');
+            td3.appendChild(credits);
+            
+            const td4 = document.createElement('td');
+            td4.appendChild(percent);
+            
+            const td5 = document.createElement('td');
+            td5.appendChild(grade);
+            
+            const td6 = document.createElement('td');
+            td6.appendChild(removeBtn);
+            
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+            tr.appendChild(td3);
+            tr.appendChild(td4);
+            tr.appendChild(td5);
+            tr.appendChild(td6);
+            
+            tbody.appendChild(tr);
+        }
+        
+        // Render preview
+        function gatherData() {
+            const years = [];
+            document.querySelectorAll('.year-section').forEach((yearBox, yearIdx) => {
+                const yearData = {
+                    year: `Year ${yearIdx + 1}`,
+                    semesters: []
+                };
+
+                yearBox.querySelectorAll('.semester-section').forEach((semBox, semIdx) => {
+                    const semesterData = {
+                        semester: `Semester ${semIdx + 1}`,
+                        modules: []
+                    };
+
+                    semBox.querySelectorAll('tbody tr').forEach(tr => {
+                        const tds = tr.querySelectorAll('td');
+                        const mod = {
+                            code: tds[0].querySelector('input').value.trim(),
+                            title: tds[1].querySelector('input').value.trim(),
+                            credits: Number(tds[2].querySelector('input').value) || 0,
+                            percent: Number(tds[3].querySelector('input').value) || 0,
+                            grade: pctToLetter(Number(tds[3].querySelector('input').value) || 0)
+                        };
+                        if (mod.code || mod.title) semesterData.modules.push(mod);
+                    });
+                    yearData.semesters.push(semesterData);
+                });
+                years.push(yearData);
+            });
+            
+            return {
+                instName: document.getElementById('instName').value.trim(),
+                instAddr: document.getElementById('instAddr').value.trim(),
+                instContact: document.getElementById('instContact').value.trim(),
+                instEmail: document.getElementById('instEmail').value.trim(),
+                studentName: document.getElementById('studentName').value.trim(),
+                dob: document.getElementById('dob').value,
+                programme: document.getElementById('programme').value.trim(),
+                degreeType: document.getElementById('degreeType').value.trim(),
+                language: document.getElementById('language').value.trim(),
+                period: document.getElementById('period').value.trim(),
+                issueDate: document.getElementById('issueDate').value,
+                registrar: document.getElementById('registrar').value.trim(),
+                years,
+                studentNumber: document.getElementById('studentNumber').value.trim()
+            };
+        }
+        
+        function renderPreview() {
+            const d = gatherData();
+            
+            // Header
+            document.getElementById('txInstName').textContent = d.instName || '—';
+            document.getElementById('txInstAddr').textContent = d.instAddr || '';
+            document.getElementById('txInstContact').textContent = d.instContact || '';
+            document.getElementById('txInstEmail').textContent = d.instEmail || '';
+            
+            // Student
+            document.getElementById('txStudentName').textContent = d.studentName || '—';
+            document.getElementById('txStudentNumber').textContent = d.studentNumber || '—';
+            document.getElementById('txDob').textContent = fmtDateISOToPretty(d.dob);
+            document.getElementById('txProgramme').textContent = d.programme || '—';
+            document.getElementById('txDegreeType').textContent = d.degreeType || '—';
+            document.getElementById('txLanguage').textContent = d.language || '—';
+            document.getElementById('txPeriod').textContent = d.period || '—';
+            document.getElementById('txIssue').textContent = fmtDateISOToPretty(d.issueDate);
+            document.getElementById('txSignatureDate').textContent = fmtDateISOToPretty(d.issueDate);
+            document.getElementById('txRegistrar').textContent = d.registrar || '—';
+            
+            // Images
+            document.getElementById('txLogoImage').src = logoDataURL;
+            document.getElementById('txSignatureImage').src = signatureDataURL;
+            document.getElementById('txSealImage').src = sealDataURL;
+            
+            // Years & tables
+            const host = document.getElementById('txYears');
+            host.innerHTML = '';
+            
+            const overall = computeOverall(d.years);
+            document.getElementById('txOverallPct').textContent = isFinite(overall.overallPct) ? `${overall.overallPct}%` : '—';
+            document.getElementById('txOverallGrade').textContent = overall.overallGrade;
+            
+            d.years.forEach(yearData => {
+                const yearHeader = document.createElement('div');
+                yearHeader.className = 'year-header-preview';
+                yearHeader.textContent = yearData.year;
+                host.appendChild(yearHeader);
+
+                yearData.semesters.forEach(semesterData => {
+                    const semTitle = document.createElement('h4');
+                    semTitle.textContent = semesterData.semester;
+                    semTitle.style.cssText = "margin-top: 15px; margin-bottom: 5px; color: var(--ohs-light-blue);";
+                    host.appendChild(semTitle);
+
+                    const table = document.createElement('table');
+                    table.className = 'module-table-preview';
+                    
+                    const thead = document.createElement('thead');
+                    thead.innerHTML = `<tr><th>Module Code</th><th>Module Title</th><th>Credits</th><th>Percentage</th><th>Grade</th></tr>`;
+                    
+                    const tbody = document.createElement('tbody');
+                    let crTotal = 0;
+                    
+                    semesterData.modules.forEach(m => {
+                        crTotal += Number(m.credits) || 0;
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${m.code}</td>
+                            <td>${m.title}</td>
+                            <td>${String(m.credits)}</td>
+                            <td>${String(m.percent)}%</td>
+                            <td>${m.grade}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                    
+                    const tfoot = document.createElement('tfoot');
+                    tfoot.innerHTML = `<tr><td colspan="2">Semester Credits</td><td>${String(crTotal)}</td><td colspan="2"></td></tr>`;
+                    
+                    table.appendChild(thead);
+                    table.appendChild(tbody);
+                    table.appendChild(tfoot);
+                    host.appendChild(table);
+                });
+            });
+            
+            showToast('Transcript preview updated!', 'success');
+
+            // Hide form and show edit button
+            document.querySelector('.input-section').style.display = 'none';
+            document.getElementById('edit-transcript-btn').style.display = 'inline-flex';
+        }
+        
+        function generatePDF(studentName = 'Student') {
+            const element = document.getElementById('pdf-area');
+            const opt = {
+                margin: 10,
+                filename: `OHS_Transcript_${studentName.replace(/\s+/g, '_')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { 
+                    scale: 2,
+                    useCORS: true,
+                    scrollX: 0,
+                    scrollY: 0,
+                    logging: false
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            html2pdf().from(element).set(opt).toPdf().get('pdf').then(function (pdf) {
+                var totalPages = pdf.internal.getNumberOfPages();
+                for (var i = 1; i <= totalPages; i++) {
+                    pdf.setPage(i);
+                    pdf.setFontSize(10);
+                    pdf.setTextColor(150);
+                    pdf.text('Page ' + i + ' of ' + totalPages, (pdf.internal.pageSize.getWidth() / 2.25), (pdf.internal.pageSize.getHeight() - 5));
+                    if (barcodeDataURL && (i === 1 || i === totalPages)) {
+                        pdf.addImage(barcodeDataURL, 'PNG', (pdf.internal.pageSize.getWidth() / 2) - 30, 5, 60, 15);
+                    }
+                }
+            }).save();
+        }
+
+        // Initialize the login screen
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const showRegisterLink = document.getElementById('show-register-link');
+            const showLoginLinks = document.querySelectorAll('.show-login-link');
+
+            // Login form submission
+            loginForm.addEventListener('submit', e => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                auth.signInWithEmailAndPassword(email, password)
+                    .catch(error => {
+                        showToast(`Login failed: ${error.message}`, 'error');
+                    });
+            });
+
+            // Register form submission
+            registerForm.addEventListener('submit', e => {
+                e.preventDefault();
+                const name = document.getElementById('register-name').value;
+                const email = document.getElementById('register-email').value;
+                const password = document.getElementById('register-password').value;
+                const confirmPassword = document.getElementById('register-confirm-password').value;
+
+                if (password !== confirmPassword) {
+                    showToast('Passwords do not match!', 'error');
+                    return;
+                }
+
+                auth.createUserWithEmailAndPassword(email, password)
+                    .then(userCredential => {
+                        // Save additional user data
+                        const userRole = email === 'chipimizere@gmail.com' ? 'admin' : 'student';
+                        return db.collection('users').doc(userCredential.user.uid).set({
+                            name: name,
+                            email: email,
+                            role: userRole,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        }).then(() => userCredential.user);
+                    })
+                    .then((user) => {
+                        showToast('Registration successful! Please sign in.', 'success');
+                        // Switch to login view
+                        registerScreen.style.display = 'none';
+                        loginScreen.style.display = 'block';
+                    })
+                    .catch(error => {
+                        showToast(`Registration failed: ${error.message}`, 'error');
+                    });
+            });
+
+            // Toggle between login and register forms
+            showRegisterLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                loginScreen.style.display = 'none';
+                registerScreen.style.display = 'block';
+            });
+            showLoginLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    registerScreen.style.display = 'none';
+                    loginScreen.style.display = 'block';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
